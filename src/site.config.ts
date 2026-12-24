@@ -1,7 +1,7 @@
 import { validateSiteConfig } from "./lib/config.ts";
 
 export const siteConfig = validateSiteConfig({
-  siteUrl: "https://example.com",
+  siteUrl: "https://amoeba.ashwinkumar577.workers.dev",
   title: "Amoeba",
   description:
     "A warm concrete brutalist developer blog and portfolio theme built with Astro 7 and Tailwind CSS v4.",

@@ -1,76 +1,104 @@
+<div align="center">
+
+<img src="public/logo.svg" alt="Amoeba logo" width="64" height="64" />
+
 # Amoeba
 
-A single-light-theme **Warm Concrete Brutalist** developer blog and portfolio theme built on **Astro 7** and **Tailwind CSS v4**. Designed for fast static publishing, sustained technical reading comfort, and zero required backend services.
+**A single-light-theme Warm Concrete Brutalist blog and portfolio for engineers.**<br />
+Built with Astro 7 and Tailwind CSS v4. Static-first. Zero trackers. Zero dark mode bloat.
 
-- **Live Demo:** `https://example.com` *(replace with your deployed URL)*
-- **Desktop Screenshot:** *Add `docs/screenshot-desktop.png` (1280×800)*
-- **Mobile Screenshot:** *Add `docs/screenshot-mobile.png` (375×812)*
+<p>
+  <img src="https://img.shields.io/badge/Astro-7.5-1F1E1C?style=flat-square&logo=astro&logoColor=F5F3EE" alt="Astro 7.5" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-v4-1F1E1C?style=flat-square&logo=tailwindcss&logoColor=F5F3EE" alt="Tailwind CSS v4" />
+  <img src="https://img.shields.io/badge/TypeScript-Strict-1F1E1C?style=flat-square&logo=typescript&logoColor=F5F3EE" alt="TypeScript Strict" />
+  <img src="https://img.shields.io/badge/License-MIT-EAE6DF?style=flat-square&labelColor=1F1E1C" alt="MIT License" />
+  <a href="https://amoeba.ashwinkumar577.workers.dev"><img src="https://img.shields.io/badge/Live_Demo-Online-B91C1C?style=flat-square&labelColor=1F1E1C" alt="Live Demo" /></a>
+</p>
 
-## Features
+<p>
+  <a href="https://amoeba.ashwinkumar577.workers.dev"><strong>Live Demo</strong></a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://amoeba.ashwinkumar577.workers.dev/posts">Posts</a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://amoeba.ashwinkumar577.workers.dev/posts/complete-feature-showcase">Feature Showcase</a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://amoeba.ashwinkumar577.workers.dev/posts/getting-started-with-amoeba">Getting Started Guide</a>
+</p>
 
-- **Single Light Theme:** Warm unbleached canvas (`#f5f3ee`), concrete surface (`#eae6df`), carbon ink (`#1f1e1c`), restrained signal red (`#b91c1c` text-safe / `#ff1a10` non-text marks), `0px` corners, zero drop shadows.
-- **Developer Authoring Pipeline:**
-  - `astro-expressive-code` on a calm light concrete surface with filename tabs, terminal frames, line highlights, git diff markers (`+`/`-`), collapsible blocks, and one-click copy (`COPY` → `COPIED`).
-  - Obsidian/GitHub-style callouts (`NOTE`, `TIP`, `IMPORTANT`, `WARNING`, `CAUTION`), custom titles, foldable `+`/`-` blocks, and nested Markdown/code.
-  - Build-time **Mermaid** SVG rendering via `beautiful-mermaid` (pure JS/TS, zero Chromium binary required, fails loudly with file path on syntax errors).
-  - Build-time **KaTeX** math with bundled local CSS, horizontal scroll wrappers, and currency (`$50 and $100`) safety.
-  - Heading anchors (`h2`/`h3`), scrollable Markdown tables, styled GFM footnotes, multi-part **Series** navigation, tag-matched **Related writing**, reading progress hairline, sticky desktop Table of Contents (`IntersectionObserver`), and mobile `<details>` ToC.
-- **Media, Reading UX & Print:** `astro:assets` WebP/AVIF image optimization, native `<dialog>` warm-light **Lightbox**, accessible mobile drawer, one-click **Copy Markdown** (`Copy .md` / Share menu), dedicated `@media print` PDF stylesheet, and lazy-loaded **Pagefind `Cmd+K` / `Ctrl+K` / `/`** command palette.
-- **SEO & Machine-Readable Outputs:** Connected `@graph` JSON-LD (`WebSite`, `Person`, `ProfilePage`, `CollectionPage`, `BlogPosting`/`TechArticle`, `BreadcrumbList`), Satori + resvg build-time `1200×630` OG PNG cards, `@astrojs/sitemap` with UTC `lastmod`, `/rss.xml`, `/robots.txt`, `/llms.txt`, and raw Markdown endpoints (`/posts/[slug].md`).
-- **Opt-In Comments:** Giscus support powered by GitHub Discussions (`enableGiscus: false` by default, pinned to `data-theme="light"`).
+</div>
+
+---
+
+## Why Amoeba?
+
+- **One light theme, dialed in:** Warm unbleached canvas, sharp `0px` corners, zero drop shadows, and calibrated WCAG contrast designed for long technical reading.
+- **No framework bloat:** Pure `.astro` templates and minimal vanilla TypeScript. Mermaid diagrams, KaTeX math, AVIF/WebP images, and OG cards all compile at build time with zero Chromium binary required.
+- **Ready for humans and AI tools:** `65ch` prose measure, dedicated PDF print stylesheet, `/llms.txt`, clean `/posts/<slug>.md` exports with one-click `Copy .md`, and connected `@graph` JSON-LD.
+
+## Design System Palette
+
+| Swatch | Token | Hex | Role |
+| :---: | --- | --- | --- |
+| <img src="https://img.shields.io/badge/%20-F5F3EE?style=flat-square" alt="#F5F3EE" /> | `canvas` | `#F5F3EE` | Primary page background |
+| <img src="https://img.shields.io/badge/%20-EAE6DF?style=flat-square" alt="#EAE6DF" /> | `surface` | `#EAE6DF` | Code blocks, callouts, subtle surfaces |
+| <img src="https://img.shields.io/badge/%20-E2DDD4?style=flat-square" alt="#E2DDD4" /> | `surface-header` | `#E2DDD4` | Code header bars and active hover states |
+| <img src="https://img.shields.io/badge/%20-1F1E1C?style=flat-square" alt="#1F1E1C" /> | `ink` | `#1F1E1C` | Primary body text and headings |
+| <img src="https://img.shields.io/badge/%20-52504A?style=flat-square" alt="#52504A" /> | `muted` | `#52504A` | Dates, metadata, captions |
+| <img src="https://img.shields.io/badge/%20-B91C1C?style=flat-square" alt="#B91C1C" /> | `signal` | `#B91C1C` | Text-safe links and accents (`#FF1A10` for non-text marks only) |
+
+## Features at a Glance
+
+| Area | Included |
+| --- | --- |
+| **Authoring** | `astro-expressive-code` (tabs, terminal frames, diffs, collapsible lines, `COPY` button), Obsidian/GitHub callouts (incl. foldable), build-time **Mermaid SVG** (`beautiful-mermaid`, pure JS), build-time **KaTeX** math with `$` currency safety, scrollable tables, styled GFM footnotes |
+| **Reading & UX** | Multi-part **Series** navigation, tag-matched **Related writing**, sticky desktop ToC + mobile `<details>` ToC, `2px` reading progress hairline, heading anchors (`h2`/`h3`), warm-light `<dialog>` **Lightbox**, accessible mobile drawer, dedicated **`@media print`** PDF layout |
+| **Media, SEO & AI** | `astro:assets` AVIF/WebP `<Picture />` pipeline, lazy **Pagefind** command palette (`Cmd+K` / `Ctrl+K` / `/`), Satori + resvg `1200x630` OG PNG cards, connected `@graph` JSON-LD (`BlogPosting`/`TechArticle`), `@astrojs/sitemap`, `/rss.xml`, `/robots.txt`, `/llms.txt`, `/posts/<slug>.md` + one-click **`Copy .md`** |
+| **Safety & Extras** | Strict Zod validation on config and frontmatter, `draft: true` excluded everywhere (routes, search, RSS, sitemap, series totals, `.md`), zero-tracker share popover (official brand SVGs), E-E-A-T author card & `/about` page, opt-in **Giscus** comments (`enableGiscus: false` default) |
 
 ## Quick Start
 
-Requirements: **Node.js `>=22.12.0`** and `npm` (or `pnpm`).
+Requires **Node.js `>=22.12.0`**.
 
-```bash
+```sh
 npm create astro@latest -- --template Aashwin-Kumar/amoeba
 cd amoeba
 npm install
 npm run dev
 ```
 
-Available scripts:
-
-| Command | Description |
-|---|---|
-| `npm run dev` | Start local Astro dev server (`http://localhost:4321`) |
-| `npm run check` | Run strict TypeScript and Astro template diagnostics |
-| `npm test` | Run Vitest unit tests for pure helpers and Markdown plugins |
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start local dev server (`http://localhost:4321`) |
+| `npm run check` | Run strict TypeScript and Astro diagnostics |
+| `npm test` | Run Vitest unit tests (`53` tests covering helpers & Markdown plugins) |
 | `npm run build` | Build static site to `dist/` and generate Pagefind search index |
-| `npm run preview` | Serve `dist/` locally to preview production output and `Cmd+K` search |
+| `npm run preview` | Preview the production build and test `Cmd+K` / `/` search locally |
 
-> **Note:** The Pagefind search index is built during `npm run build`. In `npm run dev`, opening `Cmd+K` shows a helpful message until a production build has been generated.
+> **Search note:** Pagefind builds its index during `npm run build`. In `npm run dev`, opening search shows a helpful notice until a production build exists.
 
-## Configuration (`src/site.config.ts`)
+## Deploy Anywhere (Free Static Tiers)
 
-All site identity, navigation, social links, and feature flags live in `src/site.config.ts` and are validated at build time with Zod:
+Built with `output: "static"`, `trailingSlash: "never"`, and `build: { format: "file" }`. Node `22` is pinned via `.nvmrc`, and `wrangler.jsonc` configures Cloudflare Workers Static Assets directly with no adapter.
 
-| Key | Purpose | Default |
-|---|---|---|
-| `siteUrl` | Production canonical origin (`https://...` or `http://localhost`) | `https://example.com` |
-| `title` | Brand / site title | `Amoeba` |
-| `description` | Default meta description and feed summary | Theme summary |
-| `author` | `{ name, role, bio, email?, location?, avatar?, expertise?, credentials?, editorialPolicy? }` used in intro, article author card, `/about`, and JSON-LD `Person` | Neutral demo author |
-| `locale` / `language` | `og:locale` and `<html lang>` / JSON-LD `inLanguage` | `en-US` / `en` |
-| `statusText` | Optional short availability line beside the `#ff1a10` status square | Example string |
-| `postsPerPage` | Pagination size for `/posts` (`1`–`50`) | `10` |
-| `tagNoindexMinPosts` | Tags with fewer posts emit `noindex, follow` and leave the sitemap | `1` |
-| `twitterHandle` | Optional `@handle` for `twitter:site` / `twitter:creator` | Unset |
-| `repoUrl` | Optional source link in footer | Placeholder GitHub URL |
-| `navLinks` | Header navigation entries (`label`, `href`) | Writing, Projects, About |
-| `socialLinks` | External profile links (also populate JSON-LD `sameAs`) | GitHub, X, LinkedIn, Facebook, Threads |
-| `features` | Booleans: `enableGiscus`, `enableLightbox`, `enableRawMarkdown`, `enableLlmsTxt`, `enableHeadingAnchors`, `enableShareButtons` | Giscus `false`, others `true` |
-| `giscus` | Optional `{ repo, repoId, category, categoryId, mapping, lang }` | Unset |
+| Host | Build Command | Output / Deploy | Node |
+| --- | --- | --- | --- |
+| **Cloudflare Workers** *(Static Assets)* | `npm run build` | `npx wrangler deploy` (uses `wrangler.jsonc`) | `22` |
+| **Cloudflare Pages** | `npm run build` | `dist` | `22` |
+| **Vercel** | `npm run build` | `dist` | `22` |
+| **Netlify** | `npm run build` | `dist` | `22` |
+| **GitHub Pages** | `npm run build` (via Actions) | `dist` | `22` |
 
-Update `src/site.config.ts`, `public/site.webmanifest`, `public/logo.svg`, `public/favicon.svg`, and `LICENSE` with your own details before publishing your site.
+## Reference
 
-## Remove Demo Content
+<details>
+<summary><strong>Remove Demo Content (1 command)</strong></summary>
 
-After cloning, remove the sample posts and projects in one command:
+<br />
 
-**macOS / Linux (bash):**
-```bash
+Start clean after creating your repository from the template:
+
+**macOS / Linux:**
+```sh
 rm -rf src/content/posts/* src/content/projects/* src/assets/grid-architecture.png
 ```
 
@@ -81,22 +109,48 @@ Remove-Item -Force src\content\posts\*, src\content\projects\*, src\assets\grid-
 
 Then add your own `.md` or `.mdx` files under `src/content/posts/` and `src/content/projects/`.
 
-## Fonts & Color Tokens
+</details>
 
-Typography and colors are configured in `src/styles/global.css` using Tailwind CSS v4 `@theme` tokens.
+<details>
+<summary><strong>Configuration Reference (<code>src/site.config.ts</code>)</strong></summary>
 
-- **Default:** `Geist Sans` + `Geist Mono` (`@fontsource/geist-sans` and `@fontsource/geist-mono`).
-- **Drop-in alternatives:** Install `@fontsource/inter` or `@fontsource/atkinson-hyperlegible` + `@fontsource/jetbrains-mono`, update the `@import` lines and `--font-sans` / `--font-mono` tokens in `src/styles/global.css`, and update the `.woff` paths inside `src/lib/og.ts` so generated OG cards match.
+<br />
 
-## Build-Time Mermaid Note
+All site identity, navigation, social links, and feature flags live in `src/site.config.ts` and are validated at build time with Zod:
 
-Mermaid diagrams render to static inline SVGs at build time using **`beautiful-mermaid`** (pure JS/TS, **no Playwright or Chromium required**). Builds run cleanly on free static CI hosts like Cloudflare Pages, Vercel, Netlify, and GitHub Pages. Supported diagram types: Flowchart, State, Sequence, Class, ER, and XY Chart. Invalid Mermaid syntax fails the build loudly with the offending file path.
+| Key | Purpose |
+| --- | --- |
+| `siteUrl` | Production canonical origin (`https://...` or `http://localhost`) |
+| `title` | Brand / site title |
+| `description` | Default meta description and RSS summary |
+| `author` | `{ name, role, bio, email?, location?, avatar?, expertise?, credentials?, editorialPolicy? }` for byline, author card, `/about`, and JSON-LD `Person` |
+| `locale` / `language` | `og:locale` and `<html lang>` / JSON-LD `inLanguage` |
+| `statusText` | Optional short availability line beside the `#FF1A10` status square |
+| `postsPerPage` | Pagination size for `/posts` (`1` to `50`) |
+| `tagNoindexMinPosts` | Tags with fewer posts emit `noindex, follow` and leave the sitemap |
+| `twitterHandle` | Optional `@handle` for `twitter:site` / `twitter:creator` |
+| `repoUrl` | Optional source repository link in footer |
+| `navLinks` | Header navigation entries (`label`, `href`) |
+| `socialLinks` | External profile links (defaults: `GitHub`, `X`, `LinkedIn`, `Facebook`, `Threads`; also populate JSON-LD `sameAs`) |
+| `features` | `enableGiscus`, `enableLightbox`, `enableRawMarkdown`, `enableLlmsTxt`, `enableHeadingAnchors`, `enableShareButtons` |
+| `giscus` | Optional `{ repo, repoId, category, categoryId, mapping, lang }` |
 
-## Optional `Content-Type` Headers for `.md` & `/llms.txt`
+Update `src/site.config.ts`, `public/site.webmanifest`, `public/logo.svg`, `public/favicon.svg`, and `LICENSE` with your own details before publishing your site.
 
-Static hosts may serve `.md` files as `application/octet-stream` unless configured. Add one of the snippets below if you want explicit UTF-8 text headers:
+</details>
 
-**Cloudflare Pages / Netlify (`public/_headers`):**
+<details>
+<summary><strong>Fonts, Color Tokens & Optional Markdown Headers</strong></summary>
+
+<br />
+
+**Swapping fonts:**
+- **Default:** `Geist Sans` + `Geist Mono` (`@fontsource/geist-sans`, `@fontsource/geist-mono`).
+- **Alternatives:** Install `@fontsource/inter` or `@fontsource/atkinson-hyperlegible` + `@fontsource/jetbrains-mono`, update the `@import` lines and `--font-sans` / `--font-mono` tokens in `src/styles/global.css`, and update the `.woff` paths in `src/lib/og.ts` so OG cards match.
+
+**Explicit UTF-8 headers for `.md` & `/llms.txt` (optional):**
+
+Cloudflare Pages / Netlify (`public/_headers`):
 ```text
 /posts/*.md
   Content-Type: text/markdown; charset=utf-8
@@ -105,7 +159,7 @@ Static hosts may serve `.md` files as `application/octet-stream` unless configur
   Content-Type: text/plain; charset=utf-8
 ```
 
-**Vercel (`vercel.json`):**
+Vercel (`vercel.json`):
 ```json
 {
   "headers": [
@@ -121,12 +175,33 @@ Static hosts may serve `.md` files as `application/octet-stream` unless configur
 }
 ```
 
-## Deploying (Free Static Tiers)
+</details>
 
-The project uses `output: "static"` with `trailingSlash: "never"` and `build: { format: "file" }`. A `.nvmrc` pins Node `22`, and `wrangler.jsonc` configures Cloudflare Workers Static Assets directly without an adapter.
+<details>
+<summary><strong>Project Structure</strong></summary>
 
-- **Cloudflare Workers (Static Assets):** Build command `npm run build`, deploy command `npx wrangler deploy` (uses `wrangler.jsonc`, serves `./dist` with custom `404.html` and `drop-trailing-slash`).
-- **Cloudflare Pages / Vercel / Netlify / GitHub Pages:** Build command `npm run build`, output directory `dist`, Node version `22` or newer. No environment variables or database setup required.
+<br />
+
+```text
+src/
+├── assets/          # Optimized build-time images (AVIF/WebP via astro:assets)
+├── components/
+│   ├── layout/      # Header, Footer, SeoHead
+│   ├── post/        # ReadingProgress, SeriesBox, TableOfContents, ShareBar, AuthorCard, Lightbox, Giscus
+│   └── ui/          # Breadcrumb, CommandPalette, PostList, ProjectGrid, SocialIcon
+├── content/
+│   ├── posts/       # Markdown / MDX blog posts
+│   └── projects/    # Portfolio project entries
+├── layouts/         # BaseLayout, PostLayout
+├── lib/             # Pure helpers, Zod schemas, SEO graph, OG cards, Markdown plugins
+├── pages/           # Routes, /rss.xml, /robots.txt, /llms.txt, /og/*.png, /posts/*.md
+└── styles/          # global.css (Tailwind v4 @theme tokens + print stylesheet)
+tests/               # Vitest unit tests
+public/              # logo.svg, favicon.svg, apple-touch-icon.png, site.webmanifest
+wrangler.jsonc       # Cloudflare Workers Static Assets config
+```
+
+</details>
 
 ## License
 
