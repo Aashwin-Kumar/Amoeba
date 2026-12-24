@@ -123,12 +123,10 @@ Static hosts may serve `.md` files as `application/octet-stream` unless configur
 
 ## Deploying (Free Static Tiers)
 
-The project uses `output: "static"` with `trailingSlash: "never"` and `build: { format: "file" }`.
+The project uses `output: "static"` with `trailingSlash: "never"` and `build: { format: "file" }`. A `.nvmrc` pins Node `22`, and `wrangler.jsonc` configures Cloudflare Workers Static Assets directly without an adapter.
 
-- **Build command:** `npm run build`
-- **Output directory:** `dist`
-- **Node version:** `22` or newer
-- **Targets:** Works out of the box on Cloudflare Pages, Vercel, Netlify, and GitHub Pages with zero environment variables or database setup.
+- **Cloudflare Workers (Static Assets):** Build command `npm run build`, deploy command `npx wrangler deploy` (uses `wrangler.jsonc`, serves `./dist` with custom `404.html` and `drop-trailing-slash`).
+- **Cloudflare Pages / Vercel / Netlify / GitHub Pages:** Build command `npm run build`, output directory `dist`, Node version `22` or newer. No environment variables or database setup required.
 
 ## License
 

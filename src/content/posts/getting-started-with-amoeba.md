@@ -94,8 +94,9 @@ Pagefind generates the search index during `npm run build`. In `npm run dev`, op
 
 Push your repository to GitHub and connect it to any static host using these settings:
 
-| Host | Build command | Output directory | Node version |
+| Host | Build command | Output / deploy | Node version |
 |---|---|---|---|
+| Cloudflare Workers (Static Assets) | `npm run build` | `npx wrangler deploy` (uses `wrangler.jsonc`) | `22` |
 | Cloudflare Pages | `npm run build` | `dist` | `22` |
 | Vercel | `npm run build` | `dist` | `22` |
 | Netlify | `npm run build` | `dist` | `22` |
