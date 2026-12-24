@@ -1,0 +1,203 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumb from "../components/ui/Breadcrumb.astro";
+import SocialIcon from "../components/ui/SocialIcon.astro";
+import { siteConfig } from "../site.config.ts";
+import { buildAboutGraph } from "../lib/seo.ts";
+import { isExternalUrl, sanitizeUrl } from "../lib/url.ts";
+
+const { author, socialLinks } = siteConfig;
+const breadcrumbs = [
+  { label: "Home", href: "/" },
+  { label: "About" },
+];
+const jsonLd = buildAboutGraph(siteConfig, breadcrumbs);
+const initials = author.name
+  .split(/\s+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((part) => part[0]?.toUpperCase() ?? "")
+  .join("");
+const avatarSrc = author.avatar ? sanitizeUrl(author.avatar) : undefined;
+---
+
+<BaseLayout
+  title="About"
+  description={`About ${author.name}, ${author.role}.`}
+  canonicalPath="/about"
+  jsonLd={jsonLd}
+>
+  <Breadcrumb items={breadcrumbs} />
+
+  <header class="mb-10 border-b border-grid pb-8">
+    <div class="flex flex-col gap-6 sm:flex-row sm:items-start">
+      {avatarSrc ? (
+        <img
+          src={avatarSrc}
+          alt={author.name}
+          width="72"
+          height="72"
+          loading="eager"
+          data-no-lightbox="true"
+          class="h-[72px] w-[72px] shrink-0 border border-grid-strong bg-surface object-cover grayscale contrast-[1.06]"
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          class="relative flex h-[72px] w-[72px] shrink-0 items-center justify-center border border-grid-strong bg-surface font-mono text-xl font-bold tracking-tight text-ink"
+        >
+          {initials || "A"}
+          <span class="absolute right-0 bottom-0 h-2.5 w-2.5 bg-signal-raw"></span>
+        </div>
+      )}
+
+      <div class="min-w-0 flex-1">
+        <p class="font-mono text-xs font-medium tracking-[0.04em] text-muted uppercase">
+          Author Profile
+        </p>
+        <h1
+          class="mt-1 text-[clamp(2rem,4vw,3rem)] font-extrabold leading-[1.08] tracking-[-0.035em] text-ink"
+        >
+          {author.name}
+        </h1>
+        <p class="mt-2 font-mono text-xs text-muted">
+          {author.role}
+          {author.location ? ` · ${author.location}` : ""}
+        </p>
+        {siteConfig.statusText && (
+          <p class="mt-3 flex items-center gap-2 font-mono text-xs text-ink">
+            <span class="inline-block h-2 w-2 shrink-0 bg-signal-raw" aria-hidden="true"></span>
+            <span>{siteConfig.statusText}</span>
+          </p>
+        )}
+
+        <ul class="mt-4 flex flex-wrap items-center gap-1" aria-label="Social profiles">
+          {socialLinks.map((social) => {
+            const safe = sanitizeUrl(social.url);
+            if (!safe) return null;
+            const external = isExternalUrl(safe);
+            return (
+              <li>
+                <a
+                  href={safe}
+                  aria-label={social.label}
+                  title={social.label}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noopener noreferrer" : undefined}
+                  class="inline-flex min-h-11 min-w-11 items-center justify-center text-muted transition-colors hover:text-signal"
+                >
+                  <SocialIcon icon={social.icon} size={18} />
+                </a>
+              </li>
+            );
+          })}
+          {author.email && (
+            <li>
+              <a
+                href={`mailto:${author.email}`}
+                aria-label="Email"
+                title="Email"
+                class="inline-flex min-h-11 min-w-11 items-center justify-center text-muted transition-colors hover:text-signal"
+              >
+                <SocialIcon icon="mail" size={18} />
+              </a>
+            </li>
+          )}
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-[var(--container-prose)] space-y-10">
+    <section aria-labelledby="bio-heading" class="space-y-3">
+      <h2 id="bio-heading" class="text-2xl font-bold leading-[1.2] tracking-[-0.025em] text-ink">
+        Background
+      </h2>
+      <p class="text-[1.0625rem] leading-[1.65] text-ink">{author.bio}</p>
+    </section>
+
+    {author.expertise.length > 0 && (
+      <section aria-labelledby="expertise-heading" class="space-y-4">
+        <h2
+          id="expertise-heading"
+          class="text-2xl font-bold leading-[1.2] tracking-[-0.025em] text-ink"
+        >
+          Areas of Expertise
+        </h2>
+        <ul class="grid grid-cols-1 border-t border-l border-grid sm:grid-cols-2">
+          {author.expertise.map((topic) => (
+            <li class="border-r border-b border-grid bg-surface px-4 py-3 font-mono text-xs font-medium text-ink">
+              {topic}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {author.credentials.length > 0 && (
+      <section aria-labelledby="experience-heading" class="space-y-4">
+        <h2
+          id="experience-heading"
+          class="text-2xl font-bold leading-[1.2] tracking-[-0.025em] text-ink"
+        >
+          Experience &amp; Track Record
+        </h2>
+        <ol class="divide-y divide-grid border-y border-grid">
+          {author.credentials.map((item) => (
+            <li class="py-5">
+              <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                <h3 class="text-base font-bold text-ink">
+                  {item.role}, <span class="font-medium text-muted">{item.org}</span>
+                </h3>
+                <span class="shrink-0 font-mono text-xs text-muted tabular-nums">{item.period}</span>
+              </div>
+              <p class="mt-2 text-sm leading-relaxed text-ink">{item.summary}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {author.editorialPolicy && (
+      <section
+        aria-labelledby="editorial-heading"
+        class="border border-grid-strong bg-surface p-5 md:p-6"
+      >
+        <h2
+          id="editorial-heading"
+          class="font-mono text-xs font-bold tracking-[0.05em] text-ink uppercase"
+        >
+          Editorial &amp; Verification Standards
+        </h2>
+        <p class="mt-2.5 text-sm leading-relaxed text-ink">{author.editorialPolicy}</p>
+      </section>
+    )}
+
+    <section aria-labelledby="explore-heading" class="space-y-3 border-t border-grid pt-8">
+      <h2
+        id="explore-heading"
+        class="text-2xl font-bold leading-[1.2] tracking-[-0.025em] text-ink"
+      >
+        Writing &amp; Work
+      </h2>
+      <ul class="flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs">
+        <li>
+          <a
+            href="/posts"
+            class="inline-flex min-h-8 items-center font-medium text-signal underline decoration-1 underline-offset-4 hover:decoration-2"
+          >
+            All writing →
+          </a>
+        </li>
+        <li>
+          <a
+            href="/projects"
+            class="inline-flex min-h-8 items-center font-medium text-signal underline decoration-1 underline-offset-4 hover:decoration-2"
+          >
+            Shipped projects →
+          </a>
+        </li>
+      </ul>
+    </section>
+  </div>
+</BaseLayout>

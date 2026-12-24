@@ -1,0 +1,333 @@
+---
+import { siteConfig } from "../../site.config.ts";
+import { buildShareLinks } from "../../lib/share.ts";
+import SocialIcon from "../ui/SocialIcon.astro";
+
+interface Props {
+  title: string;
+  canonicalUrl: string;
+  rawMarkdownHref?: string;
+}
+
+const { title, canonicalUrl, rawMarkdownHref } = Astro.props;
+const links = buildShareLinks({
+  title,
+  url: canonicalUrl,
+  viaHandle: siteConfig.twitterHandle,
+});
+---
+
+{siteConfig.features.enableShareButtons && (
+  <div
+    data-share-bar
+    data-pagefind-ignore
+    class="mt-10 flex items-center justify-between gap-4 border-y border-grid py-2"
+  >
+    <div class="flex items-center gap-1">
+      <button
+        type="button"
+        data-share-copy={canonicalUrl}
+        aria-label="Copy article link"
+        title="Copy link"
+        class="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 px-2.5 text-muted transition-colors hover:text-ink"
+      >
+        <span data-icon-default class="inline-flex">
+          <SocialIcon icon="link" size={18} />
+        </span>
+        <span data-icon-copied class="hidden text-signal">
+          <SocialIcon icon="check" size={18} />
+        </span>
+        <span data-copy-feedback class="hidden font-mono text-xs text-signal">Copied</span>
+      </button>
+
+      {siteConfig.features.enableRawMarkdown && rawMarkdownHref && (
+        <a
+          href={rawMarkdownHref}
+          aria-label="View raw Markdown"
+          title="Raw Markdown"
+          class="inline-flex min-h-11 min-w-11 items-center justify-center text-muted transition-colors hover:text-ink"
+        >
+          <SocialIcon icon="markdown" size={18} />
+        </a>
+      )}
+    </div>
+
+    <div class="relative" data-share-menu-root>
+      <button
+        id="share-menu-trigger"
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded="false"
+        aria-controls="share-menu-popover"
+        aria-label="Share article"
+        title="Share"
+        class="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-muted transition-colors hover:text-ink"
+      >
+        <SocialIcon icon="share" size={18} />
+      </button>
+
+      <div
+        id="share-menu-popover"
+        role="menu"
+        aria-labelledby="share-menu-trigger"
+        class="hidden absolute right-0 bottom-full z-30 mb-2 w-56 border border-grid-strong bg-surface py-1"
+      >
+        <button
+          type="button"
+          role="menuitem"
+          data-share-copy={canonicalUrl}
+          class="flex min-h-11 w-full cursor-pointer items-center gap-3 px-4 text-left text-sm text-ink transition-colors hover:bg-surface-header"
+        >
+          <span data-icon-default class="inline-flex text-muted">
+            <SocialIcon icon="link" size={16} />
+          </span>
+          <span data-icon-copied class="hidden text-signal">
+            <SocialIcon icon="check" size={16} />
+          </span>
+          <span data-copy-label>Copy link</span>
+        </button>
+
+        {siteConfig.features.enableRawMarkdown && rawMarkdownHref && (
+          <button
+            type="button"
+            role="menuitem"
+            data-copy-markdown={rawMarkdownHref}
+            class="flex min-h-11 w-full cursor-pointer items-center gap-3 px-4 text-left text-sm text-ink transition-colors hover:bg-surface-header"
+          >
+            <span data-icon-default class="inline-flex text-muted">
+              <SocialIcon icon="copy" size={16} />
+            </span>
+            <span data-icon-copied class="hidden text-signal">
+              <SocialIcon icon="check" size={16} />
+            </span>
+            <span data-copy-md-label>Copy Markdown</span>
+          </button>
+        )}
+
+        <div class="my-1 border-t border-grid" aria-hidden="true"></div>
+
+        <a
+          role="menuitem"
+          href={links.bluesky}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex min-h-11 items-center gap-3 px-4 text-sm text-ink transition-colors hover:bg-surface-header"
+        >
+          <span class="inline-flex text-muted">
+            <SocialIcon icon="bluesky" size={16} />
+          </span>
+          <span>Share on Bluesky</span>
+        </a>
+
+        <a
+          role="menuitem"
+          href={links.facebook}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex min-h-11 items-center gap-3 px-4 text-sm text-ink transition-colors hover:bg-surface-header"
+        >
+          <span class="inline-flex text-muted">
+            <SocialIcon icon="facebook" size={16} />
+          </span>
+          <span>Share on Facebook</span>
+        </a>
+
+        <a
+          role="menuitem"
+          href={links.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex min-h-11 items-center gap-3 px-4 text-sm text-ink transition-colors hover:bg-surface-header"
+        >
+          <span class="inline-flex text-muted">
+            <SocialIcon icon="linkedin" size={16} />
+          </span>
+          <span>Share on LinkedIn</span>
+        </a>
+
+        <a
+          role="menuitem"
+          href={links.threads}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex min-h-11 items-center gap-3 px-4 text-sm text-ink transition-colors hover:bg-surface-header"
+        >
+          <span class="inline-flex text-muted">
+            <SocialIcon icon="threads" size={16} />
+          </span>
+          <span>Share on Threads</span>
+        </a>
+
+        <a
+          role="menuitem"
+          href={links.x}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex min-h-11 items-center gap-3 px-4 text-sm text-ink transition-colors hover:bg-surface-header"
+        >
+          <span class="inline-flex text-muted">
+            <SocialIcon icon="x" size={16} />
+          </span>
+          <span>Share on X</span>
+        </a>
+
+        <a
+          role="menuitem"
+          href={links.hackerNews}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex min-h-11 items-center gap-3 px-4 text-sm text-ink transition-colors hover:bg-surface-header"
+        >
+          <span class="inline-flex text-muted">
+            <SocialIcon icon="hackernews" size={16} />
+          </span>
+          <span>Share on HN</span>
+        </a>
+
+        <a
+          role="menuitem"
+          href={links.email}
+          class="flex min-h-11 items-center gap-3 px-4 text-sm text-ink transition-colors hover:bg-surface-header"
+        >
+          <span class="inline-flex text-muted">
+            <SocialIcon icon="mail" size={16} />
+          </span>
+          <span>Share via Email</span>
+        </a>
+
+        <button
+          type="button"
+          role="menuitem"
+          data-share-native
+          data-share-title={title}
+          data-share-url={canonicalUrl}
+          class="hidden min-h-11 w-full cursor-pointer items-center gap-3 border-t border-grid px-4 text-left text-sm text-ink transition-colors hover:bg-surface-header"
+        >
+          <span class="inline-flex text-muted">
+            <SocialIcon icon="share" size={16} />
+          </span>
+          <span>More options</span>
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
+<script>
+  let shareDocListenersBound = false;
+
+  function setMenuOpen(trigger: HTMLButtonElement, menu: HTMLElement, open: boolean): void {
+    trigger.setAttribute("aria-expanded", String(open));
+    menu.classList.toggle("hidden", !open);
+  }
+
+  function closeAllShareMenus(returnFocus = false): void {
+    document.querySelectorAll<HTMLElement>("[data-share-menu-root]").forEach((root) => {
+      const trigger = root.querySelector<HTMLButtonElement>("#share-menu-trigger");
+      const menu = root.querySelector<HTMLElement>("#share-menu-popover");
+      if (!trigger || !menu || menu.classList.contains("hidden")) return;
+      setMenuOpen(trigger, menu, false);
+      if (returnFocus) trigger.focus();
+    });
+  }
+
+  function initShareBar(): void {
+    document.querySelectorAll<HTMLElement>("[data-share-menu-root]").forEach((root) => {
+      const trigger = root.querySelector<HTMLButtonElement>("#share-menu-trigger");
+      const menu = root.querySelector<HTMLElement>("#share-menu-popover");
+      if (!trigger || !menu || trigger.dataset.bound === "true") return;
+      trigger.dataset.bound = "true";
+
+      trigger.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const isOpen = trigger.getAttribute("aria-expanded") === "true";
+        closeAllShareMenus(false);
+        setMenuOpen(trigger, menu, !isOpen);
+      });
+
+      menu.querySelectorAll("a[role='menuitem']").forEach((link) => {
+        link.addEventListener("click", () => setMenuOpen(trigger, menu, false));
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>("[data-share-copy]").forEach((btn) => {
+      if (btn.dataset.bound === "true") return;
+      btn.dataset.bound = "true";
+
+      let resetTimer: number | null = null;
+      btn.addEventListener("click", async () => {
+        const url = btn.dataset.shareCopy ?? window.location.href;
+        const defaultIcon = btn.querySelector<HTMLElement>("[data-icon-default]");
+        const copiedIcon = btn.querySelector<HTMLElement>("[data-icon-copied]");
+        const feedback = btn.querySelector<HTMLElement>("[data-copy-feedback]");
+        const label = btn.querySelector<HTMLElement>("[data-copy-label]");
+
+        let ok = false;
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(url);
+            ok = true;
+          }
+        } catch {
+          ok = false;
+        }
+
+        if (ok) {
+          defaultIcon?.classList.add("hidden");
+          copiedIcon?.classList.remove("hidden");
+          feedback?.classList.remove("hidden");
+          if (label) label.textContent = "Copied";
+        } else if (label) {
+          label.textContent = "Copy failed";
+        }
+
+        if (resetTimer !== null) window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
+          defaultIcon?.classList.remove("hidden");
+          copiedIcon?.classList.add("hidden");
+          feedback?.classList.add("hidden");
+          if (label) label.textContent = "Copy link";
+        }, 2000);
+      });
+    });
+
+    if (typeof navigator.share === "function") {
+      document.querySelectorAll<HTMLButtonElement>("[data-share-native]").forEach((btn) => {
+        btn.classList.remove("hidden");
+        btn.classList.add("flex");
+        if (btn.dataset.bound === "true") return;
+        btn.dataset.bound = "true";
+        btn.addEventListener("click", async () => {
+          closeAllShareMenus(false);
+          const shareTitle = btn.dataset.shareTitle ?? document.title;
+          const shareUrl = btn.dataset.shareUrl ?? window.location.href;
+          try {
+            await navigator.share({ title: shareTitle, url: shareUrl });
+          } catch {
+            // User cancelled or browser rejected share sheet.
+          }
+        });
+      });
+    }
+
+    if (!shareDocListenersBound) {
+      shareDocListenersBound = true;
+      document.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof Node)) return;
+        const insideAnyMenu = Array.from(
+          document.querySelectorAll("[data-share-menu-root]"),
+        ).some((root) => root.contains(target));
+        if (!insideAnyMenu) {
+          closeAllShareMenus(false);
+        }
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeAllShareMenus(true);
+      });
+    }
+  }
+
+  initShareBar();
+  document.addEventListener("astro:page-load", initShareBar);
+</script>

@@ -1,0 +1,575 @@
+---
+import { getPublishedPosts } from "../../lib/content.ts";
+import { serializeJsonLd } from "../../lib/escape.ts";
+import { formatDateUtc } from "../../lib/posts.ts";
+
+const recentPosts = (await getPublishedPosts()).slice(0, 5).map((post) => ({
+  title: post.data.title,
+  url: `/posts/${post.id}`,
+  date: formatDateUtc(post.data.pubDate),
+}));
+
+const paletteData = {
+  quickLinks: [
+    { label: "Home", url: "/" },
+    { label: "Writing", url: "/posts" },
+    { label: "Projects", url: "/projects" },
+    { label: "About", url: "/about" },
+    { label: "Tags", url: "/tags" },
+  ],
+  recentPosts,
+};
+---
+
+<dialog
+  id="command-palette"
+  aria-label="Search and quick commands"
+  data-pagefind-ignore
+  class="palette-dialog"
+>
+  <div class="palette-panel">
+    <div class="palette-input-row">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        class="shrink-0 text-muted"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </svg>
+      <input
+        id="command-palette-input"
+        type="search"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="command-palette-list"
+        aria-autocomplete="list"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Search posts or jump to a page…"
+        class="palette-input"
+      />
+      <button
+        type="button"
+        data-palette-close
+        class="inline-flex min-h-9 shrink-0 cursor-pointer items-center border border-grid-strong bg-canvas px-2 font-mono text-[0.7rem] font-medium text-ink hover:bg-surface-header"
+        aria-label="Close search palette"
+      >
+        ESC
+      </button>
+    </div>
+
+    <div
+      id="command-palette-status"
+      aria-live="polite"
+      class="palette-status hidden"
+    />
+
+    <ul
+      id="command-palette-list"
+      role="listbox"
+      aria-label="Search results and actions"
+      class="palette-list"
+    />
+
+    <div class="palette-footer">
+      <div class="flex flex-wrap items-center gap-3 font-mono text-[0.7rem] text-muted">
+        <span><kbd class="palette-kbd">↑↓</kbd> Navigate</span>
+        <span><kbd class="palette-kbd">↵</kbd> Open</span>
+        <span><kbd class="palette-kbd">ESC</kbd> Close</span>
+      </div>
+      <span class="font-mono text-[0.7rem] text-muted">PAGEFIND</span>
+    </div>
+  </div>
+</dialog>
+
+<script
+  id="command-palette-data"
+  type="application/json"
+  set:html={serializeJsonLd(paletteData)}
+/>
+
+<script>
+  interface QuickLink {
+    label: string;
+    url: string;
+  }
+
+  interface RecentPost {
+    title: string;
+    url: string;
+    date: string;
+  }
+
+  interface PaletteData {
+    quickLinks: QuickLink[];
+    recentPosts: RecentPost[];
+  }
+
+  interface SearchResultItem {
+    id: string;
+    title: string;
+    section: string;
+    excerpt?: string;
+    url?: string;
+    action?: "copy-url" | "clear-query";
+  }
+
+  interface PagefindResultData {
+    url: string;
+    excerpt?: string;
+    meta?: { title?: string };
+  }
+
+  interface PagefindApi {
+    init?: () => Promise<void>;
+    search: (query: string) => Promise<{
+      results: Array<{ data: () => Promise<PagefindResultData> }>;
+    }>;
+  }
+
+  type SearchState =
+    | { status: "idle" }
+    | { status: "loading" }
+    | { status: "ready"; items: SearchResultItem[]; query: string }
+    | { status: "unavailable"; message: string }
+    | { status: "error"; message: string };
+
+  let pagefindInstance: PagefindApi | null = null;
+  let pagefindUnavailable = false;
+  let globalListenersBound = false;
+  let lastTrigger: HTMLElement | null = null;
+  let debounceTimer: number | null = null;
+  let requestSeq = 0;
+
+  function normalizeClientUrl(rawUrl: string): string {
+    const cleaned = rawUrl.replace(/\.html$/i, "");
+    if (!cleaned || cleaned === "/index" || cleaned === "/") return "/";
+    return cleaned.endsWith("/") && cleaned.length > 1 ? cleaned.slice(0, -1) : cleaned;
+  }
+
+  function isEditableTarget(target: EventTarget | null): boolean {
+    if (!(target instanceof HTMLElement)) return false;
+    const tag = target.tagName;
+    return (
+      tag === "INPUT" ||
+      tag === "TEXTAREA" ||
+      tag === "SELECT" ||
+      target.isContentEditable
+    );
+  }
+
+  function readPaletteData(): PaletteData {
+    const el = document.getElementById("command-palette-data");
+    if (!el || !el.textContent) {
+      return { quickLinks: [], recentPosts: [] };
+    }
+    try {
+      const parsed = JSON.parse(el.textContent) as Partial<PaletteData>;
+      return {
+        quickLinks: Array.isArray(parsed.quickLinks) ? parsed.quickLinks : [],
+        recentPosts: Array.isArray(parsed.recentPosts) ? parsed.recentPosts : [],
+      };
+    } catch {
+      return { quickLinks: [], recentPosts: [] };
+    }
+  }
+
+  function appendHighlightedText(container: HTMLElement, rawHtml: string): void {
+    // Parse only <mark>...</mark> segments safely without innerHTML.
+    const decoded = rawHtml
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, "&");
+    const parts = decoded.split(/(<mark>[\s\S]*?<\/mark>)/gi);
+    for (const part of parts) {
+      if (!part) continue;
+      const markMatch = /^<mark>([\s\S]*?)<\/mark>$/i.exec(part);
+      if (markMatch && markMatch[1] !== undefined) {
+        const mark = document.createElement("mark");
+        mark.className = "palette-mark";
+        mark.textContent = markMatch[1];
+        container.appendChild(mark);
+      } else {
+        container.appendChild(document.createTextNode(part.replace(/<[^>]+>/g, "")));
+      }
+    }
+  }
+
+  function buildIdleItems(data: PaletteData): SearchResultItem[] {
+    const items: SearchResultItem[] = [
+      ...data.quickLinks.map((link, idx) => ({
+        id: `palette-quick-${idx}`,
+        title: link.label,
+        section: "PAGE",
+        url: link.url,
+      })),
+      {
+        id: "palette-action-copy",
+        title: "Copy current page URL",
+        section: "ACTION",
+        action: "copy-url",
+      },
+      ...data.recentPosts.map((post, idx) => ({
+        id: `palette-recent-${idx}`,
+        title: post.title,
+        section: post.date,
+        url: post.url,
+      })),
+    ];
+    return items;
+  }
+
+  async function ensurePagefind(): Promise<PagefindApi | null> {
+    if (pagefindInstance) return pagefindInstance;
+    if (pagefindUnavailable) return null;
+
+    const modulePath = "/pagefind/pagefind.js";
+    try {
+      const mod = (await import(/* @vite-ignore */ modulePath)) as PagefindApi;
+      if (typeof mod?.search !== "function") {
+        pagefindUnavailable = true;
+        return null;
+      }
+      if (typeof mod.init === "function") {
+        await mod.init();
+      }
+      pagefindInstance = mod;
+      return pagefindInstance;
+    } catch {
+      pagefindUnavailable = true;
+      return null;
+    }
+  }
+
+  function initCommandPalette(): void {
+    const dialog = document.getElementById("command-palette");
+    const input = document.getElementById("command-palette-input");
+    const list = document.getElementById("command-palette-list");
+    const statusEl = document.getElementById("command-palette-status");
+    const closeBtn = dialog?.querySelector<HTMLButtonElement>("[data-palette-close]");
+
+    if (
+      !(dialog instanceof HTMLDialogElement) ||
+      !(input instanceof HTMLInputElement) ||
+      !(list instanceof HTMLUListElement) ||
+      !(statusEl instanceof HTMLElement)
+    ) {
+      return;
+    }
+
+    if (dialog.dataset.bound === "true") return;
+    dialog.dataset.bound = "true";
+
+    const data = readPaletteData();
+    let currentItems: SearchResultItem[] = [];
+    let activeIndex = 0;
+
+    const setStatus = (message: string | null): void => {
+      if (!message) {
+        statusEl.textContent = "";
+        statusEl.classList.add("hidden");
+        return;
+      }
+      statusEl.textContent = message;
+      statusEl.classList.remove("hidden");
+    };
+
+    const updateActiveOption = (nextIndex: number): void => {
+      if (currentItems.length === 0) {
+        input.removeAttribute("aria-activedescendant");
+        return;
+      }
+      activeIndex = (nextIndex + currentItems.length) % currentItems.length;
+      const options = list.querySelectorAll<HTMLLIElement>('[role="option"]');
+      options.forEach((opt, idx) => {
+        const selected = idx === activeIndex;
+        opt.setAttribute("aria-selected", String(selected));
+        opt.classList.toggle("palette-item-active", selected);
+        if (selected) {
+          input.setAttribute("aria-activedescendant", opt.id);
+          opt.scrollIntoView({ block: "nearest" });
+        }
+      });
+    };
+
+    const executeItem = async (item: SearchResultItem): Promise<void> => {
+      if (item.action === "clear-query") {
+        input.value = "";
+        renderState({ status: "idle" });
+        input.focus();
+        return;
+      }
+
+      if (item.action === "copy-url") {
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(window.location.href);
+            setStatus("Copied current page URL to clipboard.");
+          } else {
+            setStatus("Clipboard API unavailable in this browser.");
+          }
+        } catch {
+          setStatus("Could not copy URL. Check clipboard permissions.");
+        }
+        return;
+      }
+
+      if (item.url) {
+        dialog.close();
+        window.location.href = item.url;
+      }
+    };
+
+    const renderList = (items: SearchResultItem[]): void => {
+      currentItems = items;
+      list.replaceChildren();
+
+      items.forEach((item, index) => {
+        const li = document.createElement("li");
+        li.id = item.id;
+        li.setAttribute("role", "option");
+        li.setAttribute("aria-selected", String(index === 0));
+        li.className = index === 0 ? "palette-item palette-item-active" : "palette-item";
+
+        const topRow = document.createElement("div");
+        topRow.className = "palette-item-top";
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "palette-item-title";
+        titleSpan.textContent = item.title;
+
+        const badge = document.createElement("span");
+        badge.className = "palette-item-badge";
+        badge.textContent = item.section;
+
+        topRow.appendChild(titleSpan);
+        topRow.appendChild(badge);
+        li.appendChild(topRow);
+
+        if (item.excerpt) {
+          const excerptEl = document.createElement("p");
+          excerptEl.className = "palette-item-excerpt";
+          appendHighlightedText(excerptEl, item.excerpt);
+          li.appendChild(excerptEl);
+        }
+
+        li.addEventListener("mouseenter", () => updateActiveOption(index));
+        li.addEventListener("click", () => {
+          void executeItem(item);
+        });
+
+        list.appendChild(li);
+      });
+
+      if (items.length > 0 && items[0]) {
+        activeIndex = 0;
+        input.setAttribute("aria-activedescendant", items[0].id);
+      } else {
+        input.removeAttribute("aria-activedescendant");
+      }
+    };
+
+    const renderState = (state: SearchState): void => {
+      switch (state.status) {
+        case "idle":
+          setStatus(null);
+          renderList(buildIdleItems(data));
+          break;
+        case "loading":
+          setStatus("Searching…");
+          break;
+        case "unavailable":
+          setStatus(state.message);
+          renderList(buildIdleItems(data));
+          break;
+        case "error":
+          setStatus(state.message);
+          renderList(buildIdleItems(data));
+          break;
+        case "ready":
+          if (state.items.length === 0) {
+            setStatus(`No results found for "${state.query}".`);
+            renderList([
+              {
+                id: "palette-clear-query",
+                title: "Clear search query",
+                section: "ACTION",
+                action: "clear-query",
+              },
+            ]);
+          } else {
+            setStatus(null);
+            renderList(state.items);
+          }
+          break;
+      }
+    };
+
+    const runSearch = async (query: string): Promise<void> => {
+      const trimmed = query.trim();
+      if (!trimmed) {
+        renderState({ status: "idle" });
+        return;
+      }
+
+      const seq = ++requestSeq;
+      renderState({ status: "loading" });
+
+      const pf = await ensurePagefind();
+      if (seq !== requestSeq) return;
+
+      if (!pf) {
+        renderState({
+          status: "unavailable",
+          message: "Search index is generated on production build. Run npm run build to preview.",
+        });
+        return;
+      }
+
+      try {
+        const response = await pf.search(trimmed);
+        const sliced = response.results.slice(0, 10);
+        const resolved = await Promise.all(sliced.map((entry) => entry.data()));
+        if (seq !== requestSeq) return;
+
+        const items: SearchResultItem[] = resolved.map((entry, idx) => {
+          const url = normalizeClientUrl(entry.url);
+          const section = url.startsWith("/posts/")
+            ? "ARTICLE"
+            : url.startsWith("/tags")
+              ? "TAG"
+              : "PAGE";
+          return {
+            id: `palette-result-${idx}`,
+            title: entry.meta?.title || url,
+            section,
+            excerpt: entry.excerpt,
+            url,
+          };
+        });
+
+        renderState({ status: "ready", items, query: trimmed });
+      } catch {
+        if (seq !== requestSeq) return;
+        renderState({
+          status: "error",
+          message: "Search failed temporarily. Try again or use the links below.",
+        });
+      }
+    };
+
+    const openPalette = (): void => {
+      if (dialog.open) return;
+      lastTrigger =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      input.value = "";
+      renderState({ status: "idle" });
+      dialog.showModal();
+      input.focus();
+      void ensurePagefind();
+    };
+
+    const closePalette = (): void => {
+      if (dialog.open) dialog.close();
+    };
+
+    input.addEventListener("input", () => {
+      if (debounceTimer !== null) window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(() => {
+        void runSearch(input.value);
+      }, 140);
+    });
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        updateActiveOption(activeIndex + 1);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        updateActiveOption(activeIndex - 1);
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        const active = currentItems[activeIndex];
+        if (active) void executeItem(active);
+      }
+    });
+
+    closeBtn?.addEventListener("click", closePalette);
+
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) closePalette();
+    });
+
+    dialog.addEventListener("close", () => {
+      if (debounceTimer !== null) {
+        window.clearTimeout(debounceTimer);
+        debounceTimer = null;
+      }
+      if (lastTrigger && lastTrigger.isConnected) {
+        lastTrigger.focus();
+      }
+      lastTrigger = null;
+    });
+
+    if (!globalListenersBound) {
+      globalListenersBound = true;
+
+      window.addEventListener("theme:open-search", () => {
+        const currentDialog = document.getElementById("command-palette");
+        if (currentDialog instanceof HTMLDialogElement && !currentDialog.open) {
+          openPalette();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        const currentDialog = document.getElementById("command-palette");
+        if (!(currentDialog instanceof HTMLDialogElement)) return;
+
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+          if (!currentDialog.open && isEditableTarget(event.target)) return;
+          event.preventDefault();
+          if (currentDialog.open) {
+            currentDialog.close();
+          } else {
+            openPalette();
+          }
+          return;
+        }
+
+        if (
+          event.key === "/" &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.altKey &&
+          !currentDialog.open &&
+          !isEditableTarget(event.target)
+        ) {
+          event.preventDefault();
+          openPalette();
+        }
+      });
+
+      document.addEventListener("astro:before-swap", () => {
+        if (debounceTimer !== null) {
+          window.clearTimeout(debounceTimer);
+          debounceTimer = null;
+        }
+        const currentDialog = document.getElementById("command-palette");
+        if (currentDialog instanceof HTMLDialogElement && currentDialog.open) {
+          currentDialog.close();
+        }
+      });
+    }
+  }
+
+  initCommandPalette();
+  document.addEventListener("astro:page-load", initCommandPalette);
+</script>

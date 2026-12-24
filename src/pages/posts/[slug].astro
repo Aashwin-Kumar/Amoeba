@@ -1,0 +1,52 @@
+---
+import { render } from "astro:content";
+import PostLayout from "../../layouts/PostLayout.astro";
+import { getPublishedPosts, type PostEntry } from "../../lib/content.ts";
+import { buildPrevNextMap, type PrevNextEntry } from "../../lib/posts.ts";
+import { estimateReadingTime } from "../../lib/reading-time.ts";
+import {
+  buildSeriesMap,
+  getRelatedPosts,
+  getSeriesForPost,
+  type SeriesContext,
+} from "../../lib/taxonomy.ts";
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const seriesMap = buildSeriesMap(posts);
+  const prevNextMap = buildPrevNextMap(posts);
+
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      series: getSeriesForPost(seriesMap, post),
+      prevNext: prevNextMap.get(post.id) ?? {},
+      relatedPosts: getRelatedPosts(posts, post, 3),
+    },
+  }));
+}
+
+interface Props {
+  post: PostEntry;
+  series: SeriesContext<PostEntry> | null;
+  prevNext: PrevNextEntry<PostEntry>;
+  relatedPosts: PostEntry[];
+}
+
+const { post, series, prevNext, relatedPosts } = Astro.props;
+const { Content, headings } = await render(post);
+const reading = estimateReadingTime(post.body ?? "");
+---
+
+<PostLayout
+  post={post}
+  headings={headings}
+  readingMinutes={reading.minutes}
+  wordCount={reading.wordCount}
+  series={series}
+  prevNext={prevNext}
+  relatedPosts={relatedPosts}
+>
+  <Content />
+</PostLayout>

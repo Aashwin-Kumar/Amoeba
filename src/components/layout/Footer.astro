@@ -1,0 +1,180 @@
+---
+import { siteConfig } from "../../site.config.ts";
+import { isExternalUrl, sanitizeUrl } from "../../lib/url.ts";
+import SocialIcon from "../ui/SocialIcon.astro";
+
+const year = new Date().getUTCFullYear();
+const repoUrl = sanitizeUrl(siteConfig.repoUrl);
+---
+
+<footer data-pagefind-ignore class="mt-8 bg-canvas">
+  <div class="mx-auto max-w-[var(--container-site)] px-5 pt-12 pb-10 sm:px-6 md:pt-16 md:pb-12">
+    {/* Top split-rule brand mark */}
+    <div class="flex items-center gap-6 sm:gap-10">
+      <div class="h-px flex-1 bg-grid-strong" aria-hidden="true"></div>
+      <div class="shrink-0 text-center">
+        <a
+          href="/"
+          class="inline-flex flex-col items-center justify-center gap-1.5 font-sans text-lg font-extrabold tracking-[0.14em] text-ink uppercase transition-colors hover:text-signal sm:text-xl"
+        >
+          <img
+            src="/logo.svg"
+            alt=""
+            width="34"
+            height="34"
+            aria-hidden="true"
+            data-no-lightbox="true"
+            class="h-8 w-8 shrink-0"
+          />
+          <span>{siteConfig.title}</span>
+        </a>
+        <p class="mt-1 font-mono text-[0.68rem] font-medium tracking-[0.18em] text-muted uppercase">
+          {siteConfig.author.name}
+        </p>
+      </div>
+      <div class="h-px flex-1 bg-grid-strong" aria-hidden="true"></div>
+    </div>
+
+    {/* Symmetric 3-zone body (mobile: center first, then balanced 2-col links) */}
+    <div
+      class="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 md:mt-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] md:items-start md:gap-8"
+    >
+      {/* Left links */}
+      <nav aria-label="Footer navigation" class="order-2 text-center md:order-1">
+        <ul class="space-y-1 font-mono text-[0.72rem] font-medium tracking-[0.12em] text-muted uppercase">
+          <li>
+            <a
+              href="/posts"
+              class="inline-flex min-h-9 items-center underline-offset-4 transition-colors hover:text-signal hover:underline"
+            >
+              Writing
+            </a>
+          </li>
+          <li>
+            <a
+              href="/projects"
+              class="inline-flex min-h-9 items-center underline-offset-4 transition-colors hover:text-signal hover:underline"
+            >
+              Projects
+            </a>
+          </li>
+          <li>
+            <a
+              href="/tags"
+              class="inline-flex min-h-9 items-center underline-offset-4 transition-colors hover:text-signal hover:underline"
+            >
+              Tags
+            </a>
+          </li>
+          <li>
+            <a
+              href="/about"
+              class="inline-flex min-h-9 items-center underline-offset-4 transition-colors hover:text-signal hover:underline"
+            >
+              About
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      {/* Center: social icons (incl. single RSS icon) + vertical stem */}
+      <div class="order-1 col-span-2 text-center md:order-2 md:col-span-1">
+        <ul class="flex flex-wrap items-center justify-center gap-1" aria-label="Social links">
+          {siteConfig.socialLinks.map((social) => {
+            const safe = sanitizeUrl(social.url);
+            if (!safe) return null;
+            const external = isExternalUrl(safe);
+            return (
+              <li>
+                <a
+                  href={safe}
+                  aria-label={social.label}
+                  title={social.label}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noopener noreferrer" : undefined}
+                  class="inline-flex min-h-11 min-w-11 items-center justify-center text-ink transition-colors hover:text-signal"
+                >
+                  <SocialIcon icon={social.icon} size={18} />
+                </a>
+              </li>
+            );
+          })}
+          {siteConfig.author.email && (
+            <li>
+              <a
+                href={`mailto:${siteConfig.author.email}`}
+                aria-label="Email"
+                title="Email"
+                class="inline-flex min-h-11 min-w-11 items-center justify-center text-ink transition-colors hover:text-signal"
+              >
+                <SocialIcon icon="mail" size={18} />
+              </a>
+            </li>
+          )}
+          <li>
+            <a
+              href="/rss.xml"
+              aria-label="RSS feed"
+              title="RSS feed"
+              class="inline-flex min-h-11 min-w-11 items-center justify-center text-ink transition-colors hover:text-signal"
+            >
+              <SocialIcon icon="rss" size={18} />
+            </a>
+          </li>
+        </ul>
+
+        <div class="mx-auto mt-6 h-8 w-px bg-grid-strong" aria-hidden="true"></div>
+      </div>
+
+      {/* Right links */}
+      <nav aria-label="Footer resources" class="order-3 text-center">
+        <ul class="space-y-1 font-mono text-[0.72rem] font-medium tracking-[0.12em] text-muted uppercase">
+          {siteConfig.features.enableLlmsTxt && (
+            <li>
+              <a
+                href="/llms.txt"
+                class="inline-flex min-h-9 items-center underline-offset-4 transition-colors hover:text-signal hover:underline"
+              >
+                llms.txt
+              </a>
+            </li>
+          )}
+          <li>
+            <a
+              href="/sitemap-index.xml"
+              class="inline-flex min-h-9 items-center underline-offset-4 transition-colors hover:text-signal hover:underline"
+            >
+              Sitemap
+            </a>
+          </li>
+          {repoUrl && (
+            <li>
+              <a
+                href={repoUrl}
+                target={isExternalUrl(repoUrl) ? "_blank" : undefined}
+                rel={isExternalUrl(repoUrl) ? "noopener noreferrer" : undefined}
+                class="inline-flex min-h-9 items-center underline-offset-4 transition-colors hover:text-signal hover:underline"
+              >
+                Source
+              </a>
+            </li>
+          )}
+          {siteConfig.author.email && (
+            <li>
+              <a
+                href={`mailto:${siteConfig.author.email}`}
+                class="inline-flex min-h-9 items-center underline-offset-4 transition-colors hover:text-signal hover:underline"
+              >
+                Contact
+              </a>
+            </li>
+          )}
+        </ul>
+      </nav>
+    </div>
+
+    <p class="mt-8 text-center font-mono text-[0.7rem] tracking-[0.14em] text-muted uppercase">
+      © {year} {siteConfig.author.name}
+    </p>
+  </div>
+</footer>

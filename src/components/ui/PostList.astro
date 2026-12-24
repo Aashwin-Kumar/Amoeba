@@ -1,0 +1,74 @@
+---
+import type { PostEntry } from "../../lib/content.ts";
+import { formatDateUtc, toIsoUtc } from "../../lib/posts.ts";
+import { estimateReadingTime } from "../../lib/reading-time.ts";
+
+interface Props {
+  posts: PostEntry[];
+  numbered?: boolean;
+  showExcerpt?: boolean;
+}
+
+const { posts, numbered = false, showExcerpt = false } = Astro.props;
+---
+
+{posts.length === 0 ? (
+  <p class="border border-grid bg-surface p-5 font-mono text-xs text-muted">
+    No posts published yet.
+  </p>
+) : (
+  <ul class="divide-y divide-grid border-y border-grid">
+    {posts.map((post, index) => {
+      const reading = estimateReadingTime(post.body ?? "");
+      const idxLabel = String(index + 1).padStart(2, "0");
+
+      return (
+        <li>
+          <a
+            href={`/posts/${post.id}`}
+            class="group relative flex flex-col gap-1.5 py-4 pr-2 pl-3 transition-colors before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-transparent hover:bg-surface hover:before:bg-signal-raw focus-visible:before:bg-signal-raw sm:flex-row sm:items-baseline sm:justify-between sm:gap-6 sm:py-5"
+          >
+            <div class="flex min-w-0 items-baseline gap-3 sm:gap-4">
+              {numbered && (
+                <span class="w-6 shrink-0 font-mono text-xs text-muted tabular-nums">
+                  {idxLabel}
+                </span>
+              )}
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                  <span class="font-bold text-ink transition-colors group-hover:text-signal">
+                    {post.data.title}
+                  </span>
+                  {post.data.series && (
+                    <span class="font-mono text-[0.65rem] tracking-[0.08em] text-muted uppercase">
+                      Series
+                    </span>
+                  )}
+                </div>
+                {showExcerpt && (
+                  <p class="mt-1 line-clamp-1 max-w-[60ch] text-sm text-muted">
+                    {post.data.description}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <span class="flex shrink-0 items-center gap-3 font-mono text-xs text-muted tabular-nums sm:pl-0" class:list={[numbered && "pl-9"]}>
+              <span>
+                <time datetime={toIsoUtc(post.data.pubDate)}>{formatDateUtc(post.data.pubDate)}</time>
+                {" · "}
+                {reading.minutes} min
+              </span>
+              <span
+                aria-hidden="true"
+                class="hidden transition-transform group-hover:translate-x-0.5 group-hover:text-signal sm:inline"
+              >
+                →
+              </span>
+            </span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+)}

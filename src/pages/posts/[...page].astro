@@ -1,0 +1,106 @@
+---
+import type { GetStaticPathsOptions, Page } from "astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumb from "../../components/ui/Breadcrumb.astro";
+import PostList from "../../components/ui/PostList.astro";
+import { siteConfig } from "../../site.config.ts";
+import { getPublishedPosts, type PostEntry } from "../../lib/content.ts";
+import { buildCollectionGraph, normalizePath } from "../../lib/seo.ts";
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const posts = await getPublishedPosts();
+  return paginate(posts, { pageSize: siteConfig.postsPerPage });
+}
+
+interface Props {
+  page: Page<PostEntry>;
+}
+
+const { page } = Astro.props;
+const isFirstPage = page.currentPage === 1;
+const pageTitle = isFirstPage ? "Writing" : `Writing (Page ${page.currentPage})`;
+const pageDescription = isFirstPage
+  ? `Articles and technical notes from ${siteConfig.title}.`
+  : `Page ${page.currentPage} of ${page.lastPage}: articles and technical notes from ${siteConfig.title}.`;
+const canonicalPath = isFirstPage ? "/posts" : `/posts/${page.currentPage}`;
+const prevHref = page.url.prev ? normalizePath(page.url.prev) : undefined;
+const nextHref = page.url.next ? normalizePath(page.url.next) : undefined;
+const breadcrumbs = [
+  { label: "Home", href: "/" },
+  { label: isFirstPage ? "Writing" : `Writing (Page ${page.currentPage})` },
+];
+const jsonLd = buildCollectionGraph(siteConfig, {
+  title: pageTitle,
+  description: pageDescription,
+  canonicalPath,
+  breadcrumbs,
+});
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+>
+  <Breadcrumb items={breadcrumbs} />
+
+  <header class="mb-8 flex flex-wrap items-baseline justify-between gap-4">
+    <div>
+      <h1
+        class="text-[clamp(2rem,4vw,3rem)] font-extrabold leading-[1.08] tracking-[-0.035em] text-ink"
+      >
+        {pageTitle}
+      </h1>
+      <p class="mt-2 font-mono text-xs text-muted tabular-nums">
+        {page.total} {page.total === 1 ? "post" : "posts"}
+        {page.lastPage > 1 && ` · Page ${page.currentPage} of ${page.lastPage}`}
+      </p>
+    </div>
+
+    <a
+      href="/tags"
+      class="inline-flex min-h-8 items-center font-mono text-xs font-medium text-signal underline decoration-1 underline-offset-4 hover:decoration-2"
+    >
+      Browse tags →
+    </a>
+  </header>
+
+  <PostList posts={page.data} />
+
+  {page.lastPage > 1 && (
+    <nav
+      aria-label="Pagination"
+      class="mt-8 grid grid-cols-2 border border-grid font-mono text-xs"
+    >
+      <div class="border-r border-grid">
+        {prevHref ? (
+          <a
+            href={prevHref}
+            class="flex min-h-11 items-center justify-start px-4 text-signal underline decoration-1 underline-offset-4 hover:bg-surface hover:decoration-2"
+          >
+            ← Newer posts
+          </a>
+        ) : (
+          <span class="flex min-h-11 items-center justify-start px-4 text-muted">
+            ← Newer posts
+          </span>
+        )}
+      </div>
+      <div>
+        {nextHref ? (
+          <a
+            href={nextHref}
+            class="flex min-h-11 items-center justify-end px-4 text-signal underline decoration-1 underline-offset-4 hover:bg-surface hover:decoration-2"
+          >
+            Older posts →
+          </a>
+        ) : (
+          <span class="flex min-h-11 items-center justify-end px-4 text-muted">
+            Older posts →
+          </span>
+        )}
+      </div>
+    </nav>
+  )}
+</BaseLayout>

@@ -1,0 +1,171 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+  variant: "desktop" | "mobile";
+}
+
+const { headings, variant } = Astro.props;
+const tocItems = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const shouldRender = tocItems.length >= 2;
+---
+
+{shouldRender && variant === "desktop" && (
+  <aside
+    data-pagefind-ignore
+    aria-label="Table of contents"
+    class="hidden lg:block"
+  >
+    <nav
+      data-toc-nav="desktop"
+      class="sticky top-24 max-h-[calc(100svh-7rem)] overflow-y-auto border-l border-grid pl-4"
+    >
+      <p class="mb-3 font-mono text-xs font-medium tracking-[0.04em] text-muted uppercase">
+        On This Page
+      </p>
+      <ul class="space-y-1.5 text-xs leading-snug">
+        {tocItems.map((heading) => (
+          <li class={heading.depth === 3 ? "pl-3" : undefined}>
+            <a
+              href={`#${heading.slug}`}
+              data-toc-link={heading.slug}
+              class="block border-l-2 border-transparent py-0.5 pl-2.5 text-muted transition-colors hover:text-ink"
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </aside>
+)}
+
+{shouldRender && variant === "mobile" && (
+  <details
+    data-pagefind-ignore
+    data-toc-mobile
+    class="mb-8 border border-grid-strong bg-surface lg:hidden"
+  >
+    <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 font-mono text-xs font-medium tracking-[0.04em] text-ink uppercase">
+      <span>On This Page ({tocItems.length})</span>
+      <span aria-hidden="true" class="toc-toggle-mark text-muted">
+        +
+      </span>
+    </summary>
+    <nav aria-label="Table of contents" class="border-t border-grid px-4 py-3">
+      <ul class="space-y-1 text-sm">
+        {tocItems.map((heading) => (
+          <li class={heading.depth === 3 ? "pl-4" : undefined}>
+            <a
+              href={`#${heading.slug}`}
+              class="flex min-h-9 items-center text-muted underline-offset-4 hover:text-signal hover:underline"
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </details>
+)}
+
+<script>
+  let activeObserver: IntersectionObserver | null = null;
+
+  function cleanupTocObserver(): void {
+    if (activeObserver) {
+      activeObserver.disconnect();
+      activeObserver = null;
+    }
+  }
+
+  function setActiveTocLink(links: HTMLAnchorElement[], slug: string): void {
+    for (const link of links) {
+      const isActive = link.dataset.tocLink === slug;
+      link.classList.toggle("border-signal-raw", isActive);
+      link.classList.toggle("text-signal", isActive);
+      link.classList.toggle("font-medium", isActive);
+      link.classList.toggle("border-transparent", !isActive);
+      link.classList.toggle("text-muted", !isActive);
+      if (isActive) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    }
+  }
+
+  function initToc(): void {
+    cleanupTocObserver();
+
+    // Mobile details: close when an internal heading link is clicked.
+    document.querySelectorAll<HTMLDetailsElement>("[data-toc-mobile]").forEach((details) => {
+      if (details.dataset.bound === "true") return;
+      details.dataset.bound = "true";
+      details.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          details.open = false;
+        });
+      });
+    });
+
+    const desktopNav = document.querySelector<HTMLElement>('[data-toc-nav="desktop"]');
+    if (!desktopNav) return;
+
+    const links = Array.from(desktopNav.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"));
+    if (links.length === 0) return;
+
+    const targets = links
+      .map((link) => {
+        const slug = link.dataset.tocLink;
+        return slug ? document.getElementById(slug) : null;
+      })
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (targets.length === 0) return;
+
+    const intersecting = new Map<string, number>();
+
+    activeObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const id = entry.target.id;
+          if (!id) continue;
+          if (entry.isIntersecting) {
+            intersecting.set(id, entry.boundingClientRect.top);
+          } else {
+            intersecting.delete(id);
+          }
+        }
+
+        if (intersecting.size > 0) {
+          let topmostId = "";
+          let minTop = Number.POSITIVE_INFINITY;
+          for (const [id, top] of intersecting) {
+            if (top < minTop) {
+              minTop = top;
+              topmostId = id;
+            }
+          }
+          if (topmostId) setActiveTocLink(links, topmostId);
+        }
+      },
+      {
+        rootMargin: "-80px 0px -65% 0px",
+        threshold: [0, 1],
+      },
+    );
+
+    for (const target of targets) {
+      activeObserver.observe(target);
+    }
+
+    const firstId = targets[0]?.id;
+    if (firstId) setActiveTocLink(links, firstId);
+  }
+
+  initToc();
+  document.addEventListener("astro:page-load", initToc);
+  document.addEventListener("astro:before-swap", cleanupTocObserver);
+</script>

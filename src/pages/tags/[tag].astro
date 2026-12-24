@@ -1,0 +1,69 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumb from "../../components/ui/Breadcrumb.astro";
+import PostList from "../../components/ui/PostList.astro";
+import { siteConfig } from "../../site.config.ts";
+import { getPublishedPosts, type PostEntry } from "../../lib/content.ts";
+import { buildCollectionGraph } from "../../lib/seo.ts";
+import { buildTagMap, type TagBucket } from "../../lib/taxonomy.ts";
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const { sorted } = buildTagMap(posts);
+  return sorted.map((bucket) => ({
+    params: { tag: bucket.slug },
+    props: { bucket },
+  }));
+}
+
+interface Props {
+  bucket: TagBucket<PostEntry>;
+}
+
+const { bucket } = Astro.props;
+const shouldNoindex = bucket.count < siteConfig.tagNoindexMinPosts;
+const breadcrumbs = [
+  { label: "Home", href: "/" },
+  { label: "Tags", href: "/tags" },
+  { label: `#${bucket.slug}` },
+];
+const description = `Published articles tagged with #${bucket.slug}.`;
+const jsonLd = buildCollectionGraph(siteConfig, {
+  title: `#${bucket.slug}`,
+  description,
+  canonicalPath: `/tags/${bucket.slug}`,
+  breadcrumbs,
+});
+---
+
+<BaseLayout
+  title={`#${bucket.slug}`}
+  description={description}
+  canonicalPath={`/tags/${bucket.slug}`}
+  noindex={shouldNoindex}
+  jsonLd={jsonLd}
+>
+  <Breadcrumb items={breadcrumbs} />
+
+  <header class="mb-8 flex flex-wrap items-baseline justify-between gap-4">
+    <div>
+      <h1
+        class="text-[clamp(2rem,4vw,3rem)] font-extrabold leading-[1.08] tracking-[-0.035em] text-ink"
+      >
+        #{bucket.slug}
+      </h1>
+      <p class="mt-2 font-mono text-xs text-muted tabular-nums">
+        {bucket.count} {bucket.count === 1 ? "post" : "posts"}
+      </p>
+    </div>
+
+    <a
+      href="/tags"
+      class="inline-flex min-h-8 items-center font-mono text-xs font-medium text-signal underline decoration-1 underline-offset-4 hover:decoration-2"
+    >
+      ← All tags
+    </a>
+  </header>
+
+  <PostList posts={bucket.posts} />
+</BaseLayout>

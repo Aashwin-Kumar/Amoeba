@@ -1,0 +1,74 @@
+---
+import "../styles/global.css";
+import Header from "../components/layout/Header.astro";
+import Footer from "../components/layout/Footer.astro";
+import SeoHead, { type ArticleMeta } from "../components/layout/SeoHead.astro";
+import CommandPalette from "../components/ui/CommandPalette.astro";
+import { siteConfig } from "../site.config.ts";
+import type { JsonLdGraph } from "../lib/seo.ts";
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+  pagefindBody?: boolean;
+  ogType?: "website" | "article";
+  ogImage?: string;
+  ogImageAlt?: string;
+  articleMeta?: ArticleMeta;
+  jsonLd?: JsonLdGraph;
+}
+
+const {
+  title,
+  description = siteConfig.description,
+  canonicalPath = Astro.url.pathname,
+  noindex = false,
+  pagefindBody = true,
+  ogType = "website",
+  ogImage = "/og/default.png",
+  ogImageAlt,
+  articleMeta,
+  jsonLd,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={siteConfig.language}>
+  <head>
+    <SeoHead
+      title={title}
+      description={description}
+      canonicalPath={canonicalPath}
+      noindex={noindex}
+      ogType={ogType}
+      ogImage={ogImage}
+      ogImageAlt={ogImageAlt}
+      articleMeta={articleMeta}
+      jsonLd={jsonLd}
+    />
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-svh flex-col bg-canvas font-sans text-ink antialiased">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:border focus:border-grid-strong focus:bg-canvas focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-ink"
+    >
+      Skip to content
+    </a>
+
+    <Header />
+
+    <main
+      id="main-content"
+      class="mx-auto w-full max-w-[var(--container-site)] flex-1 px-5 py-10 sm:px-6 md:py-14"
+      {...(pagefindBody ? { "data-pagefind-body": "" } : {})}
+    >
+      <slot />
+    </main>
+
+    <Footer />
+    <CommandPalette />
+  </body>
+</html>

@@ -1,0 +1,63 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumb from "../../components/ui/Breadcrumb.astro";
+import { siteConfig } from "../../site.config.ts";
+import { getPublishedPosts } from "../../lib/content.ts";
+import { buildCollectionGraph } from "../../lib/seo.ts";
+import { buildTagMap } from "../../lib/taxonomy.ts";
+
+const posts = await getPublishedPosts();
+const { sorted: tags } = buildTagMap(posts);
+const breadcrumbs = [
+  { label: "Home", href: "/" },
+  { label: "Tags" },
+];
+const description = "Browse all published articles organized by topic tag.";
+const jsonLd = buildCollectionGraph(siteConfig, {
+  title: "Tags",
+  description,
+  canonicalPath: "/tags",
+  breadcrumbs,
+});
+---
+
+<BaseLayout
+  title="Tags"
+  description={description}
+  canonicalPath="/tags"
+  jsonLd={jsonLd}
+>
+  <Breadcrumb items={breadcrumbs} />
+
+  <header class="mb-8">
+    <h1
+      class="text-[clamp(2rem,4vw,3rem)] font-extrabold leading-[1.08] tracking-[-0.035em] text-ink"
+    >
+      Tags
+    </h1>
+    <p class="mt-2 font-mono text-xs text-muted tabular-nums">
+      {tags.length} {tags.length === 1 ? "topic" : "topics"} across {posts.length}{" "}
+      {posts.length === 1 ? "post" : "posts"}
+    </p>
+  </header>
+
+  {tags.length === 0 ? (
+    <p class="border border-grid bg-surface p-5 font-mono text-xs text-muted">
+      No tags available yet.
+    </p>
+  ) : (
+    <ul class="grid grid-cols-1 border-t border-l border-grid sm:grid-cols-2 md:grid-cols-3">
+      {tags.map((bucket) => (
+        <li class="border-r border-b border-grid">
+          <a
+            href={`/tags/${bucket.slug}`}
+            class="flex min-h-12 items-center justify-between gap-4 px-5 py-3 font-mono text-sm text-ink transition-colors hover:bg-surface hover:text-signal"
+          >
+            <span>#{bucket.slug}</span>
+            <span class="text-xs text-muted tabular-nums">{bucket.count}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</BaseLayout>

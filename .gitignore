@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Astro build outputs
+dist/
+.astro/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Local tooling & private workspace files
+.agents/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.cursor/
+*.local
+scratch/
+coding-standards.md
+design-system.md
+modern-seo.md
+theme-features.md
+theme-requirements.md
+
+# Logs
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

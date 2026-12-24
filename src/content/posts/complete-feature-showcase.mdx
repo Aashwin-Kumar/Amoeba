@@ -1,0 +1,139 @@
+---
+title: "Complete Authoring and Layout Feature Showcase"
+description: "A single reference post exercising Expressive Code, callouts, Mermaid SVG, KaTeX math, AVIF/WebP images, Lightbox, tables, series navigation, sharing, and author credentials."
+pubDate: 2026-12-20
+updatedDate: 2026-12-22
+tags: ["astro", "architecture", "performance"]
+series: "Edge Caching Architecture"
+seriesOrder: 3
+articleType: "TechArticle"
+coverImage: "../../assets/grid-architecture.png"
+coverAlt: "Warm Concrete static build pipeline diagram showing content flowing into Astro build and edge CDN"
+---
+
+This reference article exercises every authoring, layout, media, SEO, and reader-engagement feature in one place so you can inspect the complete theme end to end without jumping between posts.
+
+import { Picture } from "astro:assets";
+import gridDiagram from "../../assets/grid-architecture.png";
+
+## Authoring Surfaces and Code Blocks
+
+Code blocks stay on the light concrete surface (`#eae6df`) with sharp `0px` corners, horizontal scrolling on mobile, and a single `COPY` to `COPIED` feedback button.
+
+### Editor Tab, Line Highlight, and Git Diff
+
+```ts title="edge-policy.ts" {2} del={5} ins={6}
+export function cacheControl(pathname: string): string {
+  if (pathname.endsWith(".html") || pathname === "/") {
+    return "public, max-age=0, must-revalidate";
+  }
+  return "public, max-age=3600";
+  return "public, max-age=31536000, immutable";
+}
+```
+
+### Light Concrete Terminal Frame
+
+```bash frame="terminal" title="Verify build locally"
+npm run check
+npm test
+npm run build
+```
+
+### Collapsible Long Snippet
+
+```ts title="swr-evaluator.ts" collapse={5-13}
+export type CacheDecision = "fresh" | "stale-revalidate" | "miss";
+
+export function evaluateCacheAge(
+  ageSeconds: number,
+  maxAge: number,
+  swrWindow: number,
+): CacheDecision {
+  if (!Number.isFinite(ageSeconds) || ageSeconds < 0) {
+    return "miss";
+  }
+  if (ageSeconds <= maxAge) {
+    return "fresh";
+  }
+  if (ageSeconds <= maxAge + swrWindow) {
+    return "stale-revalidate";
+  }
+  return "miss";
+}
+```
+
+## Callouts and Foldable Notes
+
+All five semantic callout styles stay strictly monochrome with signal red reserved for warnings and cautions.
+
+> [!NOTE]
+> Standard informational callout with calm concrete background and a `3px` carbon rule.
+
+> [!TIP] Custom Callout Title
+> Supply text directly after the type marker to replace the default uppercase label.
+
+> [!IMPORTANT]
+> Inverted label chip highlights critical requirements readers should not skim past.
+
+> [!WARNING]
+> Always verify cache headers on unhashed paths before deploying immutable rules.
+
+> [!CAUTION]
+> Never commit secrets, personal emails, or private paths into public template files.
+
+> [!NOTE]- Foldable Note (Collapsed by Default)
+> Adding `-` after `[!NOTE]` renders a native `<details>` element closed on initial load.
+
+> [!TIP]+ Foldable Tip (Open by Default)
+> Adding `+` renders a native `<details open>` block expanded by default.
+
+## Diagrams, Math, and Currency Safety
+
+### Build-Time Mermaid SVG
+
+Diagrams render to inline SVG at build time with zero client-side Mermaid JavaScript and sharp `0px` box corners:
+
+```mermaid
+flowchart LR
+  A[Markdown Source] --> B[Astro Build]
+  B --> C[Static HTML + SVG]
+  C --> D[Edge Cache]
+  D --> E[Reader Browser]
+```
+
+### KaTeX Equations and Currency Text
+
+Inline math such as $O(n \log n)$ and display formulas render at build time using bundled local KaTeX CSS:
+
+$$
+E[T] = (p_h + p_s) \cdot T_e + (1 - p_h - p_s) \cdot (T_e + T_o)
+$$
+
+Natural English currency figures like $50 and $100 remain untouched as plain text rather than accidentally parsing as inline math.
+
+## Responsive Media, Lightbox, and Tables
+
+Local assets imported via `astro:assets` emit responsive AVIF and WebP variants with explicit dimensions to eliminate CLS. Click the diagram below to open the warm-light `<dialog>` Lightbox and close it with `Escape`.
+
+<figure>
+  <Picture
+    src={gridDiagram}
+    alt="Static build pipeline diagram with content, Astro build, and edge CDN nodes"
+    formats={["avif", "webp"]}
+    widths={[480, 768, 960]}
+    sizes="(max-width: 768px) 100vw, 65ch"
+    loading="lazy"
+  />
+  <figcaption>Figure 1: Build-time AVIF/WebP pipeline diagram inside the Lightbox-enabled prose container. Click to zoom.</figcaption>
+</figure>
+
+### Scrollable Comparison Table
+
+| Feature | Build-Time Cost | Runtime JS | Polarity |
+|---|---|---|---|
+| Expressive Code | Low | Copy button only | Light concrete |
+| Mermaid SVG (`beautiful-mermaid`) | Fast (pure JS) | None | Light canvas |
+| KaTeX Math | Low | None | Light surface |
+| Pagefind `Cmd+K` | Sub-second index | Lazy loaded on open | Light concrete |
+| Responsive `<Picture />` | Fast (`sharp`) | Lightbox only | Light scrim |

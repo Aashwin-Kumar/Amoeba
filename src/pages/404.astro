@@ -1,0 +1,64 @@
+---
+import { Picture } from "astro:assets";
+import notFoundImage from "../assets/not-found.webp";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Page Not Found"
+  description="The requested page could not be found."
+  canonicalPath="/404"
+  noindex={true}
+  pagefindBody={false}
+>
+  <section class="mx-auto max-w-[46rem] py-8 md:py-14">
+    <div
+      class="grid grid-cols-1 border border-grid-strong bg-canvas md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
+    >
+      <div
+        class="flex items-center justify-center border-b border-grid-strong bg-surface p-8 md:border-r md:border-b-0"
+      >
+        <Picture
+          src={notFoundImage}
+          alt="Confused robot holding an unplugged power cable beside question marks"
+          formats={["avif", "webp"]}
+          widths={[260, 420]}
+          sizes="(max-width: 768px) 240px, 320px"
+          loading="eager"
+          fetchpriority="high"
+          class="block h-auto w-56 mix-blend-multiply sm:w-64"
+        />
+      </div>
+
+      <div class="flex flex-col justify-center p-6 sm:p-8">
+        <p
+          class="font-sans text-[clamp(3.75rem,9vw,5.75rem)] font-extrabold leading-none tracking-[-0.05em] text-ink"
+          aria-hidden="true"
+        >
+          404
+        </p>
+        <h1 class="mt-3 text-xl font-bold tracking-[-0.02em] text-ink">Route not found</h1>
+        <p class="mt-2 text-sm leading-relaxed text-muted">
+          The address you requested does not match any published page or article on this site.
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            href="/"
+            class="inline-flex min-h-11 items-center border border-grid-strong bg-ink px-4 font-mono text-xs font-medium text-on-signal transition-colors hover:border-signal hover:bg-signal"
+          >
+            ← Back to home
+          </a>
+          <button
+            type="button"
+            data-search-trigger
+            class="inline-flex min-h-11 cursor-pointer items-center gap-2 border border-grid-strong bg-canvas px-4 font-mono text-xs font-medium text-ink transition-colors hover:bg-surface-header"
+          >
+            <span>Search</span>
+            <kbd class="border border-grid px-1 py-0.5 text-[0.7rem] leading-none text-muted">⌘K</kbd>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

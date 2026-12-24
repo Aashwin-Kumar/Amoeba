@@ -1,0 +1,81 @@
+---
+import type { ProjectEntry } from "../../lib/content.ts";
+import { isExternalUrl, sanitizeUrl } from "../../lib/url.ts";
+
+interface Props {
+  projects: ProjectEntry[];
+}
+
+const { projects } = Astro.props;
+const gridColsClass =
+  projects.length === 1
+    ? "md:grid-cols-1"
+    : projects.length === 2
+      ? "md:grid-cols-2"
+      : "md:grid-cols-2 lg:grid-cols-3";
+---
+
+{projects.length === 0 ? (
+  <p class="border border-grid bg-surface p-5 font-mono text-xs text-muted">
+    No projects published yet.
+  </p>
+) : (
+  <div class:list={["grid grid-cols-1 border-t border-l border-grid", gridColsClass]}>
+    {projects.map((project, index) => {
+      const repoUrl = sanitizeUrl(project.data.repoUrl);
+      const liveUrl = sanitizeUrl(project.data.liveUrl);
+      const idxLabel = String(index + 1).padStart(2, "0");
+
+      return (
+        <article class="group relative flex flex-col justify-between gap-6 border-r border-b border-grid bg-canvas p-6 transition-colors after:pointer-events-none after:absolute after:inset-[-1px] after:z-10 after:border-2 after:border-transparent hover:bg-surface hover:after:border-signal-raw focus-within:after:border-signal-raw md:p-7">
+          <div class="flex flex-col gap-3">
+            <div class="flex items-center justify-between font-mono text-[0.7rem] tracking-[0.08em] text-muted uppercase">
+              <span class="tabular-nums text-signal">{idxLabel}</span>
+              {project.data.featured && <span>Featured</span>}
+            </div>
+
+            <h3 class="text-xl font-extrabold leading-tight tracking-[-0.02em] text-ink">
+              {project.data.title}
+            </h3>
+            <p class="text-sm leading-relaxed text-muted">{project.data.summary}</p>
+          </div>
+
+          <div class="flex flex-col gap-3 border-t border-grid pt-4">
+            {project.data.tech.length > 0 && (
+              <p class="font-mono text-[0.72rem] tracking-[0.02em] text-muted">
+                {project.data.tech.join(" · ")}
+              </p>
+            )}
+
+            {(repoUrl || liveUrl) && (
+              <div class="flex flex-wrap items-center gap-5 font-mono text-xs">
+                {repoUrl && (
+                  <a
+                    href={repoUrl}
+                    target={isExternalUrl(repoUrl) ? "_blank" : undefined}
+                    rel={isExternalUrl(repoUrl) ? "noopener noreferrer" : undefined}
+                    class="inline-flex min-h-8 items-center gap-1 font-medium text-signal underline decoration-1 underline-offset-4 hover:decoration-2"
+                  >
+                    <span>Repo</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+                {liveUrl && (
+                  <a
+                    href={liveUrl}
+                    target={isExternalUrl(liveUrl) ? "_blank" : undefined}
+                    rel={isExternalUrl(liveUrl) ? "noopener noreferrer" : undefined}
+                    class="inline-flex min-h-8 items-center gap-1 font-medium text-signal underline decoration-1 underline-offset-4 hover:decoration-2"
+                  >
+                    <span>Live</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        </article>
+      );
+    })}
+  </div>
+)}

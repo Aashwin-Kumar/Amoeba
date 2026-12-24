@@ -1,0 +1,110 @@
+---
+import { siteConfig } from "../../site.config.ts";
+import { isGiscusConfigured } from "../../lib/config.ts";
+
+const enabled = isGiscusConfigured(siteConfig);
+const giscus = siteConfig.giscus;
+---
+
+{enabled && giscus && (
+  <section
+    id="comments"
+    aria-labelledby="comments-heading"
+    data-pagefind-ignore
+    class="mt-12 border-t border-grid-strong pt-8"
+  >
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+      <h2
+        id="comments-heading"
+        class="font-mono text-xs font-medium tracking-[0.04em] text-muted uppercase"
+      >
+        Comments
+      </h2>
+      <button
+        type="button"
+        data-giscus-load
+        class="inline-flex min-h-11 cursor-pointer items-center border border-grid-strong bg-canvas px-4 font-mono text-xs font-medium text-ink transition-colors hover:bg-surface"
+      >
+        Load comments
+      </button>
+    </div>
+
+    <div
+      data-giscus-container
+      data-repo={giscus.repo}
+      data-repo-id={giscus.repoId}
+      data-category={giscus.category}
+      data-category-id={giscus.categoryId}
+      data-mapping={giscus.mapping}
+      data-lang={giscus.lang}
+      class="min-h-[4rem]"
+    />
+  </section>
+)}
+
+<script>
+  let giscusObserver: IntersectionObserver | null = null;
+
+  function cleanupGiscus(): void {
+    if (giscusObserver) {
+      giscusObserver.disconnect();
+      giscusObserver = null;
+    }
+  }
+
+  function mountGiscus(container: HTMLElement, loadBtn: HTMLButtonElement | null): void {
+    if (container.dataset.loaded === "true") return;
+    container.dataset.loaded = "true";
+    cleanupGiscus();
+
+    if (loadBtn) {
+      loadBtn.classList.add("hidden");
+    }
+
+    container.replaceChildren();
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    script.setAttribute("data-repo", container.dataset.repo ?? "");
+    script.setAttribute("data-repo-id", container.dataset.repoId ?? "");
+    script.setAttribute("data-category", container.dataset.category ?? "");
+    script.setAttribute("data-category-id", container.dataset.categoryId ?? "");
+    script.setAttribute("data-mapping", container.dataset.mapping ?? "pathname");
+    script.setAttribute("data-strict", "0");
+    script.setAttribute("data-reactions-enabled", "1");
+    script.setAttribute("data-emit-metadata", "0");
+    script.setAttribute("data-input-position", "top");
+    script.setAttribute("data-theme", "light");
+    script.setAttribute("data-lang", container.dataset.lang ?? "en");
+    container.appendChild(script);
+  }
+
+  function initGiscus(): void {
+    cleanupGiscus();
+    const container = document.querySelector<HTMLElement>("[data-giscus-container]");
+    if (!container) return;
+
+    const loadBtn = document.querySelector<HTMLButtonElement>("[data-giscus-load]");
+    if (loadBtn && loadBtn.dataset.bound !== "true") {
+      loadBtn.dataset.bound = "true";
+      loadBtn.addEventListener("click", () => mountGiscus(container, loadBtn));
+    }
+
+    if ("IntersectionObserver" in window) {
+      giscusObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            mountGiscus(container, loadBtn);
+          }
+        },
+        { rootMargin: "200px 0px" },
+      );
+      giscusObserver.observe(container);
+    }
+  }
+
+  initGiscus();
+  document.addEventListener("astro:page-load", initGiscus);
+  document.addEventListener("astro:before-swap", cleanupGiscus);
+</script>

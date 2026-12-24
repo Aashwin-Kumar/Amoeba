@@ -1,0 +1,102 @@
+---
+import { siteConfig } from "../../site.config.ts";
+import { isExternalUrl, sanitizeUrl } from "../../lib/url.ts";
+import SocialIcon from "../ui/SocialIcon.astro";
+
+const { author, socialLinks } = siteConfig;
+const initials = author.name
+  .split(/\s+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((part) => part[0]?.toUpperCase() ?? "")
+  .join("");
+const avatarSrc = author.avatar ? sanitizeUrl(author.avatar) : undefined;
+---
+
+<aside
+  aria-label={`Written by ${author.name}`}
+  data-pagefind-ignore
+  class="mt-8 border-b border-grid pb-8"
+>
+  <div class="flex items-start gap-4 sm:gap-5">
+    {avatarSrc ? (
+      <img
+        src={avatarSrc}
+        alt={author.name}
+        width="56"
+        height="56"
+        loading="lazy"
+        data-no-lightbox="true"
+        class="h-14 w-14 shrink-0 border border-grid-strong bg-surface object-cover grayscale contrast-[1.06]"
+      />
+    ) : (
+      <div
+        aria-hidden="true"
+        class="relative flex h-14 w-14 shrink-0 items-center justify-center border border-grid-strong bg-surface font-mono text-base font-bold tracking-tight text-ink"
+      >
+        {initials || "A"}
+        <span class="absolute right-0 bottom-0 h-2 w-2 bg-signal-raw"></span>
+      </div>
+    )}
+
+    <div class="min-w-0 flex-1">
+      <a
+        href="/about"
+        class="text-lg font-extrabold tracking-[-0.02em] text-ink underline-offset-4 hover:text-signal hover:underline"
+      >
+        Written by {author.name}
+      </a>
+      <p class="mt-0.5 font-mono text-xs text-muted">
+        {author.role}
+        {author.location ? ` · ${author.location}` : ""}
+      </p>
+
+      <p class="mt-2.5 text-sm leading-relaxed text-ink">
+        {author.bio}
+      </p>
+
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <ul class="flex items-center gap-0.5" aria-label="Author profiles">
+          {socialLinks.map((social) => {
+            const safe = sanitizeUrl(social.url);
+            if (!safe) return null;
+            const external = isExternalUrl(safe);
+            return (
+              <li>
+                <a
+                  href={safe}
+                  aria-label={social.label}
+                  title={social.label}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noopener noreferrer" : undefined}
+                  class="inline-flex min-h-10 min-w-10 items-center justify-center text-muted transition-colors hover:text-signal"
+                >
+                  <SocialIcon icon={social.icon} size={17} />
+                </a>
+              </li>
+            );
+          })}
+          {author.email && (
+            <li>
+              <a
+                href={`mailto:${author.email}`}
+                aria-label="Email"
+                title="Email"
+                class="inline-flex min-h-10 min-w-10 items-center justify-center text-muted transition-colors hover:text-signal"
+              >
+                <SocialIcon icon="mail" size={17} />
+              </a>
+            </li>
+          )}
+        </ul>
+
+        <a
+          href="/about"
+          class="inline-flex min-h-8 items-center font-mono text-xs text-muted underline-offset-4 transition-colors hover:text-signal hover:underline"
+        >
+          Profile →
+        </a>
+      </div>
+    </div>
+  </div>
+</aside>

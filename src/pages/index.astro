@@ -1,0 +1,257 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProjectGrid from "../components/ui/ProjectGrid.astro";
+import PostList from "../components/ui/PostList.astro";
+import SocialIcon from "../components/ui/SocialIcon.astro";
+import { siteConfig } from "../site.config.ts";
+import { getProjects, getPublishedPosts } from "../lib/content.ts";
+import { formatDateUtc, toIsoUtc } from "../lib/posts.ts";
+import { estimateReadingTime } from "../lib/reading-time.ts";
+import { buildHomeGraph } from "../lib/seo.ts";
+import { buildTagMap } from "../lib/taxonomy.ts";
+import { isExternalUrl, sanitizeUrl } from "../lib/url.ts";
+
+const [posts, projects] = await Promise.all([getPublishedPosts(), getProjects()]);
+const featuredProjects = projects.filter((project) => project.data.featured).slice(0, 3);
+const latestPosts = posts.slice(0, 7);
+const latestPost = posts[0];
+const latestReading = latestPost ? estimateReadingTime(latestPost.body ?? "") : null;
+const { sorted: topTags } = buildTagMap(posts);
+const jsonLd = buildHomeGraph(siteConfig);
+---
+
+<BaseLayout canonicalPath="/" jsonLd={jsonLd}>
+  {/* Asymmetric Swiss Brutalist Hero Frame */}
+  <section
+    aria-label="Introduction"
+    class="grid grid-cols-1 border border-grid-strong bg-canvas lg:grid-cols-[minmax(0,1.55fr)_minmax(290px,1fr)]"
+  >
+    {/* Primary positioning column */}
+    <div class="flex flex-col justify-between gap-8 p-6 sm:p-8 md:p-10">
+      <div>
+        {siteConfig.statusText && (
+          <p class="mb-5 flex items-center gap-2.5 font-mono text-[0.72rem] font-medium tracking-[0.06em] text-ink uppercase">
+            <span class="inline-block h-2 w-2 shrink-0 bg-signal-raw" aria-hidden="true"></span>
+            <span>{siteConfig.statusText}</span>
+          </p>
+        )}
+
+        <h1
+          class="text-[clamp(2.25rem,4.8vw,3.5rem)] font-extrabold leading-[1.03] tracking-[-0.04em] text-ink"
+        >
+          {siteConfig.author.name}
+        </h1>
+        <p class="mt-2 font-mono text-xs tracking-[0.05em] text-muted uppercase">
+          {siteConfig.author.role}
+          {siteConfig.author.location ? ` · ${siteConfig.author.location}` : ""}
+        </p>
+
+        <p class="mt-5 max-w-[54ch] text-[1.0625rem] leading-[1.6] text-ink">
+          {siteConfig.author.bio}
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 border-t border-grid pt-5">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a
+            href="/posts"
+            class="inline-flex min-h-11 items-center border border-grid-strong bg-ink px-5 font-mono text-xs font-medium tracking-[0.03em] text-on-signal transition-colors hover:border-signal hover:bg-signal"
+          >
+            Read writing →
+          </a>
+          <a
+            href="/about"
+            class="inline-flex min-h-11 items-center border border-grid-strong bg-canvas px-4 font-mono text-xs font-medium tracking-[0.03em] text-ink transition-colors hover:bg-surface"
+          >
+            About
+          </a>
+        </div>
+
+        {siteConfig.socialLinks.length > 0 && (
+          <ul class="flex items-center gap-0.5" aria-label="Social links">
+            {siteConfig.socialLinks.map((social) => {
+              const safe = sanitizeUrl(social.url);
+              if (!safe) return null;
+              const external = isExternalUrl(safe);
+              return (
+                <li>
+                  <a
+                    href={safe}
+                    aria-label={social.label}
+                    title={social.label}
+                    target={external ? "_blank" : undefined}
+                    rel={external ? "noopener noreferrer" : undefined}
+                    class="inline-flex min-h-11 min-w-11 items-center justify-center text-muted transition-colors hover:text-signal"
+                  >
+                    <SocialIcon icon={social.icon} size={18} />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </div>
+
+    {/* Right-hand concrete dossier / latest entry rail */}
+    <aside
+      aria-label="Site index and latest article"
+      class="flex flex-col justify-between border-t border-grid-strong bg-surface lg:border-t-0 lg:border-l"
+    >
+      <div class="flex items-center justify-between border-b border-grid bg-surface-header px-5 py-2.5 font-mono text-[0.7rem] tracking-[0.1em] text-muted uppercase">
+        <span>Index // 00</span>
+        <span class="text-ink">Latest</span>
+      </div>
+
+      <div class="grid grid-cols-2 border-b border-grid">
+        <a
+          href="/posts"
+          class="border-r border-grid px-5 py-4 transition-colors hover:bg-surface-header"
+        >
+          <p class="font-mono text-2xl font-bold leading-none text-ink tabular-nums">
+            {String(posts.length).padStart(2, "0")}
+          </p>
+          <p class="mt-1.5 font-mono text-[0.68rem] tracking-[0.1em] text-muted uppercase">
+            Articles
+          </p>
+        </a>
+        <a
+          href="/projects"
+          class="px-5 py-4 transition-colors hover:bg-surface-header"
+        >
+          <p class="font-mono text-2xl font-bold leading-none text-ink tabular-nums">
+            {String(projects.length).padStart(2, "0")}
+          </p>
+          <p class="mt-1.5 font-mono text-[0.68rem] tracking-[0.1em] text-muted uppercase">
+            Projects
+          </p>
+        </a>
+      </div>
+
+      {latestPost && latestReading && (
+        <div class="flex flex-1 flex-col justify-between gap-4 p-5">
+          <div>
+            <p class="font-mono text-[0.7rem] text-muted tabular-nums">
+              <time datetime={toIsoUtc(latestPost.data.pubDate)}>
+                {formatDateUtc(latestPost.data.pubDate)}
+              </time>
+              {" · "}
+              {latestReading.minutes} min
+            </p>
+            <a
+              href={`/posts/${latestPost.id}`}
+              class="mt-2 block text-base font-extrabold leading-snug tracking-[-0.02em] text-ink transition-colors hover:text-signal"
+            >
+              {latestPost.data.title}
+            </a>
+            <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-muted">
+              {latestPost.data.description}
+            </p>
+          </div>
+
+          <a
+            href={`/posts/${latestPost.id}`}
+            class="inline-flex min-h-8 items-center self-start font-mono text-xs font-medium text-signal underline decoration-1 underline-offset-4 hover:decoration-2"
+          >
+            Read latest →
+          </a>
+        </div>
+      )}
+
+      {topTags.length > 0 && (
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-grid px-5 py-3 font-mono text-[0.72rem] text-muted">
+          {topTags.slice(0, 5).map((tag) => (
+            <a
+              href={`/tags/${tag.slug}`}
+              class="underline-offset-4 transition-colors hover:text-signal hover:underline"
+            >
+              #{tag.slug}
+            </a>
+          ))}
+        </div>
+      )}
+    </aside>
+  </section>
+
+  {/* Section 01: Selected Projects */}
+  <section aria-labelledby="featured-projects-heading" class="mt-14 md:mt-16">
+    <div class="mb-6 flex flex-wrap items-baseline justify-between gap-4 border-b border-grid-strong pb-3">
+      <div class="flex items-baseline gap-3">
+        <span class="font-mono text-xs font-bold tracking-[0.08em] text-signal tabular-nums">
+          01
+        </span>
+        <h2
+          id="featured-projects-heading"
+          class="text-2xl font-extrabold leading-[1.15] tracking-[-0.03em] text-ink"
+        >
+          Selected Projects
+        </h2>
+      </div>
+      <a
+        href="/projects"
+        class="inline-flex min-h-8 items-center font-mono text-xs font-medium text-signal underline decoration-1 underline-offset-4 hover:decoration-2"
+      >
+        All projects ({projects.length}) →
+      </a>
+    </div>
+    <ProjectGrid projects={featuredProjects} />
+  </section>
+
+  {/* Section 02: Latest Writing */}
+  <section aria-labelledby="latest-writing-heading" class="mt-14 md:mt-16">
+    <div class="mb-2 flex flex-wrap items-baseline justify-between gap-4 pb-3">
+      <div class="flex items-baseline gap-3">
+        <span class="font-mono text-xs font-bold tracking-[0.08em] text-signal tabular-nums">
+          02
+        </span>
+        <h2
+          id="latest-writing-heading"
+          class="text-2xl font-extrabold leading-[1.15] tracking-[-0.03em] text-ink"
+        >
+          Latest Writing
+        </h2>
+      </div>
+      <div class="flex items-center gap-5 font-mono text-xs">
+        <a
+          href="/tags"
+          class="inline-flex min-h-8 items-center text-muted underline-offset-4 transition-colors hover:text-ink hover:underline"
+        >
+          Tags
+        </a>
+        <a
+          href="/posts"
+          class="inline-flex min-h-8 items-center font-medium text-signal underline decoration-1 underline-offset-4 hover:decoration-2"
+        >
+          All articles ({posts.length}) →
+        </a>
+      </div>
+    </div>
+    <PostList posts={latestPosts} numbered={true} showExcerpt={true} />
+  </section>
+
+  {/* Section 03: Focus areas + Quick Search band */}
+  <section
+    aria-label="Topics and quick search"
+    class="mt-14 flex flex-col gap-5 border border-grid bg-surface p-5 sm:flex-row sm:items-center sm:justify-between md:mt-16 md:p-6"
+  >
+    <div class="min-w-0">
+      <p class="font-mono text-[0.7rem] font-bold tracking-[0.12em] text-muted uppercase">
+        03 · Focus Areas
+      </p>
+      <p class="mt-1.5 font-mono text-xs leading-relaxed text-ink">
+        {siteConfig.author.expertise.length > 0
+          ? siteConfig.author.expertise.join(" · ")
+          : siteConfig.description}
+      </p>
+    </div>
+
+    <button
+      type="button"
+      data-search-trigger
+      class="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2.5 border border-grid-strong bg-canvas px-4 font-mono text-xs font-medium text-ink transition-colors hover:bg-surface-header"
+    >
+      <span>Search archive</span>
+      <kbd class="border border-grid px-1.5 py-0.5 text-[0.68rem] leading-none text-muted">⌘K</kbd>
+    </button>
+  </section>
+</BaseLayout>

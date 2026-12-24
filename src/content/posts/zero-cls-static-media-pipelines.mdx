@@ -1,0 +1,46 @@
+---
+title: "Zero-CLS Static Media Pipelines"
+description: "Eliminating layout shifts with explicit intrinsic dimensions, build-time WebP conversion, and eager LCP image loading."
+pubDate: 2026-11-18
+updatedDate: 2026-12-02
+tags: ["performance", "astro", "css"]
+articleType: "TechArticle"
+---
+
+Importing local images through Astro's build-time asset pipeline converts PNG and JPEG files into modern WebP/AVIF formats while emitting explicit width and height attributes that prevent Cumulative Layout Shift (CLS).
+
+import { Picture } from "astro:assets";
+import gridDiagram from "../../assets/grid-architecture.png";
+
+## Reserving Space Before Bytes Arrive
+
+Browsers compute aspect ratio immediately when both `width` and `height` attributes are present on an `<img>` element. As documented in the [web.dev CLS guide](https://web.dev/articles/cls) and the [Astro Images reference](https://docs.astro.build/en/guides/images/), reserving geometry up front keeps content below media blocks completely still during page load.
+
+<figure>
+  <Picture
+    src={gridDiagram}
+    alt="Static build pipeline diagram showing content flowing into Astro build and out to an edge CDN"
+    formats={["avif", "webp"]}
+    widths={[480, 768, 960]}
+    sizes="(max-width: 768px) 100vw, 65ch"
+    loading="eager"
+    fetchpriority="high"
+  />
+  <figcaption>Figure 1: Local assets are processed at build time into sized AVIF/WebP images with zero runtime optimization server. Click to enlarge.</figcaption>
+</figure>
+
+## Strategy Comparison
+
+Wide tables remain readable on narrow mobile screens by scrolling horizontally inside their bordered container:
+
+| Strategy | Format Conversion | Explicit Dimensions | LCP Control | Runtime Server |
+|---|---|---|---|---|
+| `astro:assets` `<Picture />` | AVIF / WebP at build | Automatic | `loading` & `fetchpriority` | None |
+| Raw `public/` assets | Manual | Manual | Manual | None |
+| External image CDN | On demand | URL parameters | Manual | Third-party SaaS |
+
+## Checklist for Production Posts
+
+1. Keep source diagrams and screenshots under `src/assets/` rather than `public/`.
+2. Write descriptive `alt` text explaining what the graphic communicates.
+3. Mark only the primary above-the-fold image `loading="eager"` and `fetchpriority="high"`; leave lower images lazy-loaded.
