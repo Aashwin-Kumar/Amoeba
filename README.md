@@ -12,6 +12,7 @@ Built with Astro 7 and Tailwind CSS v4. Static-first. Zero trackers. Zero dark m
   <img src="https://img.shields.io/badge/Tailwind_CSS-v4-1F1E1C?style=flat-square&logo=tailwindcss&logoColor=F5F3EE" alt="Tailwind CSS v4" />
   <img src="https://img.shields.io/badge/TypeScript-Strict-1F1E1C?style=flat-square&logo=typescript&logoColor=F5F3EE" alt="TypeScript Strict" />
   <img src="https://img.shields.io/badge/License-MIT-EAE6DF?style=flat-square&labelColor=1F1E1C" alt="MIT License" />
+  <img src="https://img.shields.io/badge/PageSpeed-100%2F100-2D5A3D?style=flat-square&labelColor=1F1E1C" alt="PageSpeed 100/100" />
   <a href="https://amoeba.ashwinkumar577.workers.dev"><img src="https://img.shields.io/badge/Live_Demo-Online-B91C1C?style=flat-square&labelColor=1F1E1C" alt="Live Demo" /></a>
 </p>
 
@@ -29,11 +30,47 @@ Built with Astro 7 and Tailwind CSS v4. Static-first. Zero trackers. Zero dark m
 
 ---
 
+## Preview
+
+<table>
+  <tr>
+    <th align="left">Desktop</th>
+    <th align="left">Mobile</th>
+  </tr>
+  <tr>
+    <td valign="top" width="72%">
+      <img src="docs/screenshot-desktop.jpg" alt="Amoeba desktop homepage" width="100%" />
+    </td>
+    <td valign="top" width="28%">
+      <img src="docs/screenshot-mobile.jpg" alt="Amoeba mobile homepage" width="100%" />
+    </td>
+  </tr>
+</table>
+
 ## Why Amoeba?
 
 - **One light theme, dialed in:** Warm unbleached canvas, sharp `0px` corners, zero drop shadows, and calibrated WCAG contrast designed for long technical reading.
 - **No framework bloat:** Pure `.astro` templates and minimal vanilla TypeScript. Mermaid diagrams, KaTeX math, AVIF/WebP images, and OG cards all compile at build time with zero Chromium binary required.
 - **Ready for humans and AI tools:** `65ch` prose measure, dedicated PDF print stylesheet, `/llms.txt`, clean `/posts/<slug>.md` exports with one-click `Copy .md`, and connected `@graph` JSON-LD.
+
+## PageSpeed Insights
+
+Verified on the live Cloudflare Workers deployment: **100 Performance · 100 Accessibility · 100 Best Practices · 100 SEO · 3/3 Agentic Browsing** on both Desktop and Mobile.
+
+<table>
+  <tr>
+    <th align="left">Desktop (100 / 100 / 100 / 100)</th>
+    <th align="left">Mobile (100 / 100 / 100 / 100)</th>
+  </tr>
+  <tr>
+    <td valign="top" width="50%">
+      <img src="docs/pagespeed-desktop.jpg" alt="PageSpeed Insights Desktop 100 score across all categories" width="100%" />
+    </td>
+    <td valign="top" width="50%">
+      <img src="docs/pagespeed-mobile.jpg" alt="PageSpeed Insights Mobile 100 score across all categories" width="100%" />
+    </td>
+  </tr>
+</table>
 
 ## Design System Palette
 
@@ -197,6 +234,7 @@ src/
 ├── pages/           # Routes, /rss.xml, /robots.txt, /llms.txt, /og/*.png, /posts/*.md
 └── styles/          # global.css (Tailwind v4 @theme tokens + print stylesheet)
 tests/               # Vitest unit tests
+docs/                # Preview and PageSpeed screenshots for README
 public/              # logo.svg, favicon.svg, apple-touch-icon.png, site.webmanifest
 wrangler.jsonc       # Cloudflare Workers Static Assets config
 ```
