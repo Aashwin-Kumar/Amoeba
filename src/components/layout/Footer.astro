@@ -10,29 +10,35 @@ const repoUrl = sanitizeUrl(siteConfig.repoUrl);
 <footer data-pagefind-ignore class="mt-8 bg-canvas">
   <div class="mx-auto max-w-[var(--container-site)] px-5 pt-12 pb-10 sm:px-6 md:pt-16 md:pb-12">
     {/* Top split-rule brand mark */}
-    <div class="flex items-center gap-6 sm:gap-10">
-      <div class="h-px flex-1 bg-grid-strong" aria-hidden="true"></div>
-      <div class="shrink-0 text-center">
+    <div class="text-center">
+      <a
+        href="/"
+        aria-label={`${siteConfig.title} home`}
+        class="inline-flex justify-center"
+      >
+        <img
+          src="/logo.svg"
+          alt=""
+          width="34"
+          height="34"
+          aria-hidden="true"
+          data-no-lightbox="true"
+          class="h-8 w-8 shrink-0"
+        />
+      </a>
+      <div class="mt-2 flex items-center gap-5 sm:gap-10">
+        <div class="h-px flex-1 bg-grid-strong" aria-hidden="true"></div>
         <a
           href="/"
-          class="inline-flex flex-col items-center justify-center gap-1.5 font-sans text-lg font-extrabold tracking-[0.14em] text-ink uppercase transition-colors hover:text-signal sm:text-xl"
+          class="shrink-0 font-sans text-lg font-extrabold tracking-[0.14em] text-ink uppercase transition-colors hover:text-signal sm:text-xl"
         >
-          <img
-            src="/logo.svg"
-            alt=""
-            width="34"
-            height="34"
-            aria-hidden="true"
-            data-no-lightbox="true"
-            class="h-8 w-8 shrink-0"
-          />
-          <span>{siteConfig.title}</span>
+          {siteConfig.title}
         </a>
-        <p class="mt-1 font-mono text-[0.68rem] font-medium tracking-[0.18em] text-muted uppercase">
-          {siteConfig.author.name}
-        </p>
+        <div class="h-px flex-1 bg-grid-strong" aria-hidden="true"></div>
       </div>
-      <div class="h-px flex-1 bg-grid-strong" aria-hidden="true"></div>
+      <p class="mt-1 font-mono text-[0.68rem] font-medium tracking-[0.18em] text-muted uppercase">
+        {siteConfig.author.name}
+      </p>
     </div>
 
     {/* Symmetric 3-zone body (mobile: center first, then balanced 2-col links) */}
@@ -79,7 +85,7 @@ const repoUrl = sanitizeUrl(siteConfig.repoUrl);
 
       {/* Center: social icons (incl. single RSS icon) + vertical stem */}
       <div class="order-1 col-span-2 text-center md:order-2 md:col-span-1">
-        <ul class="flex flex-wrap items-center justify-center gap-1" aria-label="Social links">
+        <ul class="flex flex-wrap items-center justify-center gap-0 sm:gap-1" aria-label="Social links">
           {siteConfig.socialLinks.map((social) => {
             const safe = sanitizeUrl(social.url);
             if (!safe) return null;
@@ -92,7 +98,7 @@ const repoUrl = sanitizeUrl(siteConfig.repoUrl);
                   title={social.label}
                   target={external ? "_blank" : undefined}
                   rel={external ? "noopener noreferrer" : undefined}
-                  class="inline-flex min-h-11 min-w-11 items-center justify-center text-ink transition-colors hover:text-signal"
+                  class="inline-flex min-h-11 min-w-10 items-center justify-center text-ink transition-colors hover:text-signal sm:min-w-11"
                 >
                   <SocialIcon icon={social.icon} size={18} />
                 </a>
@@ -105,7 +111,7 @@ const repoUrl = sanitizeUrl(siteConfig.repoUrl);
                 href={`mailto:${siteConfig.author.email}`}
                 aria-label="Email"
                 title="Email"
-                class="inline-flex min-h-11 min-w-11 items-center justify-center text-ink transition-colors hover:text-signal"
+                class="inline-flex min-h-11 min-w-10 items-center justify-center text-ink transition-colors hover:text-signal sm:min-w-11"
               >
                 <SocialIcon icon="mail" size={18} />
               </a>
@@ -116,7 +122,7 @@ const repoUrl = sanitizeUrl(siteConfig.repoUrl);
               href="/rss.xml"
               aria-label="RSS feed"
               title="RSS feed"
-              class="inline-flex min-h-11 min-w-11 items-center justify-center text-ink transition-colors hover:text-signal"
+              class="inline-flex min-h-11 min-w-10 items-center justify-center text-ink transition-colors hover:text-signal sm:min-w-11"
             >
               <SocialIcon icon="rss" size={18} />
             </a>

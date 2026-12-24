@@ -406,8 +406,30 @@ details.callout[open] > summary::after {
   box-shadow: none !important;
 }
 
+.expressive-code .frame.has-title .header,
+.expressive-code .frame.is-terminal .header {
+  min-height: 2.35rem !important;
+  padding-inline-end: 4.75rem !important;
+}
+
 .expressive-code .copy {
-  z-index: 2;
+  z-index: 3 !important;
+  align-items: center !important;
+}
+
+.expressive-code .frame.has-title .copy,
+.expressive-code .frame.is-terminal .copy {
+  inset-block-start: 0.3rem !important;
+  inset-inline-end: 0.45rem !important;
+}
+
+.expressive-code .frame:not(.has-title):not(.is-terminal) .copy {
+  inset-block-start: 0.4rem !important;
+  inset-inline-end: 0.45rem !important;
+}
+
+.expressive-code .frame:not(.has-title):not(.is-terminal) pre > code {
+  padding-inline-end: 4.25rem !important;
 }
 
 .expressive-code .copy button {
@@ -420,9 +442,9 @@ details.callout[open] > summary::after {
   opacity: 1 !important;
   width: auto !important;
   height: auto !important;
-  min-width: 3.75rem !important;
-  min-height: 2rem !important;
-  padding: 0.25rem 0.6rem !important;
+  min-width: 3.25rem !important;
+  min-height: 1.75rem !important;
+  padding: 0.2rem 0.5rem !important;
 }
 
 .expressive-code .copy button:hover,
@@ -449,7 +471,7 @@ details.callout[open] > summary::after {
   mask-image: none !important;
   color: var(--color-ink) !important;
   font-family: var(--font-mono) !important;
-  font-size: 0.7rem !important;
+  font-size: 0.65rem !important;
   font-weight: 700 !important;
   line-height: 1 !important;
   letter-spacing: 0.08em !important;
@@ -458,7 +480,7 @@ details.callout[open] > summary::after {
 .expressive-code .copy .feedback {
   border-radius: 0 !important;
   font-family: var(--font-mono) !important;
-  font-size: 0.7rem !important;
+  font-size: 0.65rem !important;
   font-weight: 700 !important;
   letter-spacing: 0.06em !important;
 }
